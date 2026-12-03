@@ -5,6 +5,8 @@ Post-implementation code review with specialized agents for code quality, commen
 ## Features
 
 - **Coordinator** (`/speckit.review.run`): Orchestrates all agents, produces a consolidated report
+- **Tiered Review** (`/speckit.review.blend`): Filtered diff, size tier, finder agents, then verification
+- **Verifier** (`/speckit.review.verify`): Confirms or refutes Critical and Important findings
 - **Code Reviewer** (`/speckit.review.code`): Project guideline compliance, bug detection, code quality
 - **Comment Analyzer** (`/speckit.review.comments`): Comment accuracy, documentation completeness, comment rot
 - **Test Analyzer** (`/speckit.review.tests`): Behavioral coverage, critical gap identification, test resilience
@@ -19,7 +21,7 @@ Post-implementation code review with specialized agents for code quality, commen
 specify extension add review
 
 # Or from repository directly
-specify extension add review --from https://github.com/ismaelJimenez/spec-kit-review/archive/refs/tags/v1.0.2.zip
+specify extension add review --from https://github.com/ismaelJimenez/spec-kit-review/archive/refs/tags/v1.1.0.zip
 
 # Local development
 specify extension add --dev /path/to/spec-kit-review
@@ -30,9 +32,9 @@ Verify installation:
 ```bash
 specify extension list
 # Should show:
-#  ✓ Review Extension (v1.0.2)
+#  ✓ Review Extension (v1.1.0)
 #     Post-implementation comprehensive code review with specialized agents for code quality, comments, tests, error handling, type design, and simplification.
-#     Commands: 7 | Hooks: 1 | Status: Enabled
+#     Commands: 9 | Hooks: 1 | Status: Enabled
 ```
 
 ## Usage
@@ -93,6 +95,32 @@ Run any agent directly for focused, deep analysis:
 ```
 
 Each agent auto-detects changed files independently when invoked directly.
+
+## Tiered Adversarial Review
+
+```
+/speckit.review.blend            # filter the diff, pick a tier, review, verify
+/speckit.review.blend COMPLEX    # force a tier (REASONING is only ever forced)
+/speckit.review.verify           # verify an existing report
+```
+
+| Tier | Filtered diff | Agents |
+|------|---------------|--------|
+| SIMPLE | under 5K tokens, 2 or fewer directories | code, errors, advisory; verifies Criticals only |
+| MEDIUM | under 40K tokens, 5 or fewer directories | all six |
+| COMPLEX | larger | all six plus a second code pass |
+| REASONING | manual | as COMPLEX, plus `review-escalate` on Criticals |
+
+Verdicts are appended to `specs/<feature>/reviews/verdicts.jsonl`, or `.specify/reviews/verdicts.jsonl` when there is no feature directory.
+
+### Setup (OpenCode + LiteLLM)
+
+The model blend is described in [the design doc](docs/Adversarial%20Review%20Blend%20for%20Spec%20Kit%20%28non-Anthropic%29.md). Model ids in the examples are unconfirmed.
+
+1. Add `examples/litellm/config.yaml` and `classifiers.py` to your gateway and fill in the placeholders.
+2. Merge `examples/opencode/opencode.jsonc` into `~/.config/opencode/opencode.jsonc`, and copy `examples/opencode/agents/*.md` to `~/.config/opencode/agents/`. Fill in the placeholders for the `local` provider and `review-budget` agent.
+3. Optional spec and plan critics: `specify extension add --dev /path/to/spec-kit-review/examples/critic`
+4. Pin the six aspect commands and `/speckit.analyze` to their subagents (after installing the review extension): `specify preset add --dev /path/to/spec-kit-review/examples/preset`. Spec Kit passes `agent:` through for Markdown commands, not in skills mode.
 
 ## Report Output
 
@@ -186,4 +214,4 @@ MIT License — see [LICENSE](LICENSE) file
 
 See [CHANGELOG.md](CHANGELOG.md) for version history.
 
-Extension Version: 1.0.1 · Spec Kit: >=0.1.0
+Extension Version: 1.1.0 · Spec Kit: >=0.1.0

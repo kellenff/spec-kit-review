@@ -5,6 +5,21 @@ All notable changes to this extension will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-02
+
+### Added
+
+- Command: `/speckit.review.blend` — tiered review over a filtered diff, followed by verification
+- Command: `/speckit.review.verify` — rotating verifiers with a JSON-lines verdict log
+- Script `review-blend` (bash and PowerShell): diff filter, tier, verifier arm assignment, verdict log
+- `examples/`: LiteLLM config, OpenCode providers and agents, spec/plan critic extension, agent-pinning preset
+
+### Changed
+
+- `/speckit.review.simplify` is read-only: it suggests refinements instead of applying them
+- `/speckit.review.run` passes the changed files to each agent
+- Aspect commands can be pinned to OpenCode subagents with the preset in `examples/preset/` (the base commands name no agent)
+
 ## [1.0.2] - 2026-09-09
 
 ### Fixed

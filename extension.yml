@@ -3,7 +3,7 @@ schema_version: "1.0"
 extension:
   id: "review"
   name: "Review Extension"
-  version: "1.0.2"
+  version: "1.1.0"
   description: "Post-implementation comprehensive code review with specialized agents for code quality, comments, tests, error handling, type design, and simplification."
   author: "ismaelJimenez"
   repository: "https://github.com/ismaelJimenez/spec-kit-review"
@@ -29,6 +29,16 @@ provides:
       description: "Detect files changed on the current branch (bash)"
       runtimes: ["bash"]
       executable: true
+    - name: "review-blend"
+      file: "scripts/bash/review-blend.sh"
+      description: "Diff filter, tier, verifier arms and verdict log (bash)"
+      runtimes: ["bash"]
+      executable: true
+    - name: "review-blend-powershell"
+      file: "scripts/powershell/review-blend.ps1"
+      description: "Diff filter, tier, verifier arms and verdict log (PowerShell)"
+      runtimes: ["powershell"]
+      executable: true
     - name: "detect-changed-files-powershell"
       file: "scripts/powershell/detect-changed-files.ps1"
       description: "Detect files changed on the current branch (PowerShell)"
@@ -36,6 +46,12 @@ provides:
       executable: true
 
   commands:
+    - name: "speckit.review.blend"
+      file: "commands/blend.md"
+      description: "Tiered adversarial review with a verifier rotation"
+    - name: "speckit.review.verify"
+      file: "commands/verify.md"
+      description: "Confirm or refute Critical and Important findings with rotating verifiers"
     - name: "speckit.review.run"
       file: "commands/run.md"
       description: "Comprehensive code review using specialized agents"
