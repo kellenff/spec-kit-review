@@ -1,0 +1,25 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "local": {                                  // direct to LM Studio: no gateway, no budget key
+      "name": "Local",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": { "baseURL": "http://<host>:1234/v1" },
+      "models": { "<your-14b-or-smaller-model>": {} }
+    },
+    "litellm": {
+      "name": "LiteLLM",
+      "env": ["LITELLM_REVIEW_KEY"],            // the max_budget: 15 virtual key
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": { "baseURL": "https://<your-gateway>/v1" },
+      "models": {
+        "review-spec-critic": {}, "review-plan-critic": {},
+        "review-code": {}, "review-errors": {}, "review-tests": {},
+        "review-local-routed": {},
+        "review-verify-a": {}, "review-verify-b": {},
+        "review-verify-c": {}, "review-verify-d": {},
+        "review-escalate": {}
+      }
+    }
+  }
+}

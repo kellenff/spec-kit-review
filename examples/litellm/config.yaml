@@ -1,0 +1,167 @@
+# From docs/Adversarial Review Blend for Spec Kit (non-Anthropic).md. Model ids are unconfirmed: check them before use.
+# Fill in <host>, <your-14b-or-smaller-model>, <tested window> and <your-user-agent>.
+# No YAML anchors: every entry spells out its own settings.
+# OpenCode Go entries: check model ids at https://opencode.ai/inference/go/v1/models.
+#   User-Agent: Go asks for your own user agent.
+#   Costs set to 0: Go is a flat plan, so it stays off the budget key.
+# OpenRouter entries: every pay-as-you-go call, plus same-model twins used only when Go refuses.
+
+model_list:
+  # --- Critics (OpenCode Go) ---
+  - model_name: review-spec-critic
+    litellm_params:
+      model: openai/glm-5.3
+      reasoning_effort: high
+      api_base: https://opencode.ai/inference/go/v1
+      api_key: os.environ/OPENCODE_GO_API_KEY
+      extra_headers: { User-Agent: <your-user-agent>/1.0 }
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+  - model_name: review-plan-critic
+    litellm_params:
+      model: openai/qwen4-max
+      reasoning_effort: high
+      api_base: https://opencode.ai/inference/go/v1
+      api_key: os.environ/OPENCODE_GO_API_KEY
+      extra_headers: { User-Agent: <your-user-agent>/1.0 }
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+
+  # --- Finders (OpenCode Go) ---
+  - model_name: review-code
+    litellm_params:
+      model: openai/deepseek-v4.1-flash
+      reasoning_effort: high
+      api_base: https://opencode.ai/inference/go/v1
+      api_key: os.environ/OPENCODE_GO_API_KEY
+      extra_headers: { User-Agent: <your-user-agent>/1.0 }
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+  - model_name: review-errors
+    litellm_params:
+      model: openai/deepseek-v4.1-flash
+      reasoning_effort: high
+      api_base: https://opencode.ai/inference/go/v1
+      api_key: os.environ/OPENCODE_GO_API_KEY
+      extra_headers: { User-Agent: <your-user-agent>/1.0 }
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+  - model_name: review-tests          # also the COMPLEX second code pass
+    litellm_params:
+      model: openai/glm-5.3
+      reasoning_effort: max
+      api_base: https://opencode.ai/inference/go/v1
+      api_key: os.environ/OPENCODE_GO_API_KEY
+      extra_headers: { User-Agent: <your-user-agent>/1.0 }
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+  - model_name: review-overflow
+    litellm_params:
+      model: openai/glm-5.3
+      reasoning_effort: high
+      api_base: https://opencode.ai/inference/go/v1
+      api_key: os.environ/OPENCODE_GO_API_KEY
+      extra_headers: { User-Agent: <your-user-agent>/1.0 }
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+
+  # --- Local: types, comments, simplify, analyze ---
+  - model_name: review-local
+    litellm_params:
+      model: lm_studio/<your-14b-or-smaller-model>
+      api_base: http://<host>:1234/v1
+    model_info:
+      max_input_tokens: <tested window>
+
+  # --- Verifier bake-off arms ---
+  - model_name: review-verify-a       # OpenRouter
+    litellm_params:
+      model: openrouter/openai/gpt-6.2-sol
+      reasoning_effort: high
+      api_key: os.environ/OPENROUTER_API_KEY
+      extra_body: { provider: { data_collection: deny } }
+  - model_name: review-verify-b       # OpenRouter
+    litellm_params:
+      model: openrouter/google/gemini-4-neon
+      reasoning_effort: high
+      api_key: os.environ/OPENROUTER_API_KEY
+      extra_body: { provider: { data_collection: deny } }
+  - model_name: review-verify-c       # OpenCode Go
+    litellm_params:
+      model: openai/kimi-k3.1-pro
+      reasoning_effort: high
+      api_base: https://opencode.ai/inference/go/v1
+      api_key: os.environ/OPENCODE_GO_API_KEY
+      extra_headers: { User-Agent: <your-user-agent>/1.0 }
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+  - model_name: review-verify-d       # OpenCode Go
+    litellm_params:
+      model: openai/qwen4-max
+      reasoning_effort: high
+      api_base: https://opencode.ai/inference/go/v1
+      api_key: os.environ/OPENCODE_GO_API_KEY
+      extra_headers: { User-Agent: <your-user-agent>/1.0 }
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+  - model_name: review-escalate       # REASONING flag only; OpenRouter
+    litellm_params:
+      model: openrouter/openai/gpt-6.2-astra
+      reasoning_effort: high
+      api_key: os.environ/OPENROUTER_API_KEY
+      extra_body: { provider: { data_collection: deny } }
+
+  # --- OpenRouter twins: same model as the Go alias they back up ---
+  - model_name: review-deepseek-or
+    litellm_params:
+      model: openrouter/deepseek/deepseek-v4.1-flash
+      reasoning_effort: high
+      api_key: os.environ/OPENROUTER_API_KEY
+      extra_body: { provider: { data_collection: deny } }
+  - model_name: review-glm-or
+    litellm_params:
+      model: openrouter/z-ai/glm-5.3
+      reasoning_effort: high
+      api_key: os.environ/OPENROUTER_API_KEY
+      extra_body: { provider: { data_collection: deny } }
+  - model_name: review-qwen-or
+    litellm_params:
+      model: openrouter/qwen/qwen4-max
+      reasoning_effort: high
+      api_key: os.environ/OPENROUTER_API_KEY
+      extra_body: { provider: { data_collection: deny } }
+  - model_name: review-kimi-or
+    litellm_params:
+      model: openrouter/moonshotai/kimi-k3.1-pro
+      reasoning_effort: high
+      api_key: os.environ/OPENROUTER_API_KEY
+      extra_body: { provider: { data_collection: deny } }
+
+  - model_name: review-local-routed
+    litellm_params:
+      model: auto_router/complexity_router
+      complexity_router_default_model: review-local
+      complexity_router_config:
+        classifier_type: custom
+        classifier_plugin: classifiers.always_simple
+        classifier_fallback: default_model
+        enable_context_window_escalation: true
+        tiers:
+          SIMPLE: review-local
+          MEDIUM: review-overflow
+          COMPLEX: review-overflow
+          REASONING: review-overflow
+
+router_settings:
+  num_retries: 0               # a Go limit refusal should fall through at once
+  fallbacks:
+    - review-code: [ review-deepseek-or ]
+    - review-errors: [ review-deepseek-or ]
+    - review-tests: [ review-glm-or ]
+    - review-overflow: [ review-glm-or ]
+    - review-local-routed: [ review-overflow ]   # LM Studio unreachable
+    - review-local: [ review-overflow ]
+    - review-spec-critic: [ review-glm-or ]
+    - review-plan-critic: [ review-qwen-or ]
+    - review-verify-c: [ review-kimi-or ]
+    - review-verify-d: [ review-qwen-or ]
