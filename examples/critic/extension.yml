@@ -1,0 +1,29 @@
+# extension.yml
+schema_version: "1.0"
+extension:
+  id: "critic"
+  name: "Adversarial critics"
+  version: "0.1.0"
+  description: "Adversarial critique of spec.md and plan.md by non-Anthropic models"
+  author: "ismaelJimenez"
+  category: "docs"
+  effect: "read-only"
+requires:
+  speckit_version: ">=0.1.0"
+provides:
+  commands:
+    - name: "speckit.critic.spec"
+      file: "commands/spec.md"
+      description: "Critique spec.md; emit findings as clarify markers"
+    - name: "speckit.critic.plan"
+      file: "commands/plan.md"
+      description: "Critique plan.md against the spec and constitution"
+hooks:
+  after_clarify:
+    command: "speckit.critic.spec"
+    optional: true
+    prompt: "Run the adversarial spec critique?"
+  after_plan:
+    command: "speckit.critic.plan"
+    optional: true
+    prompt: "Run the adversarial plan critique?"

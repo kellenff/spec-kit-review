@@ -38,7 +38,8 @@ jobs:
           echo "✅ extension.yml has valid YAML syntax"
 
           # Deep manifest validation
-          python3 << 'PYEOF'
+          for dir in . examples/critic; do
+          (cd "$dir" && python3 << 'PYEOF'
           import yaml, sys, re, os
 
           with open('extension.yml') as f:
@@ -171,6 +172,8 @@ jobs:
                       errors.append(f"{singular.capitalize()} file '{entry_file}' referenced in manifest does not exist")
                   else:
                       print(f"✅ {singular.capitalize()} file '{entry_file}' exists")
+                      if entry.get('executable') and entry_file.endswith('.sh') and not os.access(entry_file, os.X_OK):
+                          errors.append(f"{singular.capitalize()} file '{entry_file}' is declared executable but is not")
 
                   runtimes = entry.get('runtimes')
                   if runtimes is not None:
@@ -210,6 +213,24 @@ jobs:
           print()
           print(f"✅ All manifest validations passed")
           print(f"   Extension: {meta['name']} v{meta['version']}")
+          PYEOF
+          )
+          done
+
+      - name: Validate preset manifest
+        run: |
+          cd examples/preset
+          python3 << 'PYEOF'
+          import yaml, os
+          with open('preset.yml') as f:
+              p = yaml.safe_load(f)
+          assert p['schema_version'] == '1.0'
+          for field in ('id', 'name', 'version', 'description'):
+              assert p['preset'][field], field
+          assert p['requires']['speckit_version']
+          for t in p['provides']['templates']:
+              assert os.path.isfile(t['file']), t['file']
+          print('✅ preset.yml is valid')
           PYEOF
 
       - name: Validate command files
