@@ -17,11 +17,8 @@ Post-implementation code review with specialized agents for code quality, commen
 ## Installation
 
 ```bash
-# From community catalog
-specify extension add review
-
-# Or from repository directly
-specify extension add review --from https://github.com/ismaelJimenez/spec-kit-review/archive/refs/tags/v1.1.0.zip
+# From this repository (the community catalog installs the upstream extension, not this fork)
+specify extension add review --from https://github.com/kellenff/spec-kit-review/archive/refs/tags/v1.1.0.zip
 
 # Local development
 specify extension add --dev /path/to/spec-kit-review
@@ -115,7 +112,7 @@ Verdicts are appended to `specs/<feature>/reviews/verdicts.jsonl`, or `.specify/
 
 ### Setup (OpenCode + LiteLLM)
 
-The model blend is described in [the design doc](docs/Adversarial%20Review%20Blend%20for%20Spec%20Kit%20%28non-Anthropic%29.md). Model ids in the examples are unconfirmed.
+Model ids in the examples are unconfirmed.
 
 1. Add `examples/litellm/config.yaml` and `classifiers.py` to your gateway and fill in the placeholders.
 2. Merge `examples/opencode/opencode.jsonc` into `~/.config/opencode/opencode.jsonc`, and copy `examples/opencode/agents/*.md` to `~/.config/opencode/agents/`. Fill in the placeholders for the `local` provider and `review-budget` agent.
@@ -179,7 +176,7 @@ The verify extension validates that your implementation matches specification ar
 
 1. Check extension is installed: `specify extension list`
 2. Restart AI agent
-3. Reinstall extension: `specify extension add review`
+3. Reinstall the extension using a command from [Installation](#installation)
 
 ### Issue: `Validation Error: Invalid alias 'speckit.review'`
 
@@ -199,6 +196,8 @@ The verify extension validates that your implementation matches specification ar
 
 ## Acknowledgments
 
+This is a fork of [ismaelJimenez/spec-kit-review](https://github.com/ismaelJimenez/spec-kit-review).
+
 The first version of this extension was modeled after the [PR Review Toolkit](https://github.com/anthropics/claude-code/tree/main/plugins/pr-review-toolkit) plugin for Claude Code by Anthropic.
 
 ## License
@@ -207,7 +206,7 @@ MIT License — see [LICENSE](LICENSE) file
 
 ## Support
 
-- Issues: [https://github.com/ismaelJimenez/spec-kit-review/issues](https://github.com/ismaelJimenez/spec-kit-review/issues)
+- Issues: [https://github.com/kellenff/spec-kit-review/issues](https://github.com/kellenff/spec-kit-review/issues)
 - Spec Kit Docs: [https://github.com/github/spec-kit](https://github.com/github/spec-kit)
 
 ## Changelog
