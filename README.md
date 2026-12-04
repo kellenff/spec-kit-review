@@ -116,7 +116,7 @@ Model ids in the examples are unconfirmed.
 
 1. Add `examples/litellm/config.yaml` and `classifiers.py` to your gateway and fill in the placeholders.
 2. Merge `examples/opencode/opencode.jsonc` into `~/.config/opencode/opencode.jsonc`, and copy `examples/opencode/agents/*.md` to `~/.config/opencode/agents/`. Fill in the placeholders for the `local` provider and `review-budget` agent.
-3. Optional spec and plan critics: `specify extension add --dev /path/to/spec-kit-review/examples/critic`
+3. Optional spec and plan critics ([extensions/critic](extensions/critic/README.md)): `specify extension add --dev /path/to/spec-kit-review/extensions/critic`
 4. Pin the six aspect commands and `/speckit.analyze` to their subagents (after installing the review extension): `specify preset add --dev /path/to/spec-kit-review/examples/preset`. Spec Kit passes `agent:` through for Markdown commands, not in skills mode.
 
 ## Report Output

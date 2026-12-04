@@ -1,4 +1,3 @@
-# extension.yml
 schema_version: "1.0"
 extension:
   id: "critic"
@@ -6,6 +5,8 @@ extension:
   version: "0.1.0"
   description: "Adversarial critique of spec.md and plan.md by non-Anthropic models"
   author: "ismaelJimenez"
+  repository: "https://github.com/kellenff/spec-kit-review"
+  license: "MIT"
   category: "docs"
   effect: "read-only"
 requires:
