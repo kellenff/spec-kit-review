@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Command: `/speckit.review.tasks` — flags tasks marked done with no matching code
+
 ### Changed
 
 - The spec and plan critics moved from `examples/critic/` to `extensions/critic/`

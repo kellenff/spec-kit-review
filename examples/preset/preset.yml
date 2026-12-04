@@ -3,7 +3,7 @@ preset:
   id: "review-blend"
   name: "Review blend"
   version: "0.1.0"
-  description: "Pins /speckit.analyze and the review aspect commands to subagents. Requires the review extension"
+  description: "Pins /speckit.analyze and the review aspect and task commands to subagents. Requires the review extension"
 provides:
   templates:
     - type: "command"
@@ -30,6 +30,11 @@ provides:
       name: "speckit.review.simplify"
       file: "commands/speckit.review.simplify.md"
       description: "Pins speckit.review.simplify to the review-simplify subagent"
+      strategy: "wrap"
+    - type: "command"
+      name: "speckit.review.tasks"
+      file: "commands/speckit.review.tasks.md"
+      description: "Pins speckit.review.tasks to the review-analyze subagent"
       strategy: "wrap"
     - type: "command"
       name: "speckit.review.tests"

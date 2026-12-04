@@ -7,6 +7,7 @@ Post-implementation code review with specialized agents for code quality, commen
 - **Coordinator** (`/speckit.review.run`): Orchestrates all agents, produces a consolidated report
 - **Tiered Review** (`/speckit.review.blend`): Filtered diff, size tier, finder agents, then verification
 - **Verifier** (`/speckit.review.verify`): Confirms or refutes Critical and Important findings
+- **Task Verifier** (`/speckit.review.tasks`): Flags tasks marked done with no matching code
 - **Code Reviewer** (`/speckit.review.code`): Project guideline compliance, bug detection, code quality
 - **Comment Analyzer** (`/speckit.review.comments`): Comment accuracy, documentation completeness, comment rot
 - **Test Analyzer** (`/speckit.review.tests`): Behavioral coverage, critical gap identification, test resilience
@@ -31,7 +32,7 @@ specify extension list
 # Should show:
 #  ✓ Review Extension (v1.1.0)
 #     Post-implementation comprehensive code review with specialized agents for code quality, comments, tests, error handling, type design, and simplification.
-#     Commands: 9 | Hooks: 1 | Status: Enabled
+#     Commands: 10 | Hooks: 1 | Status: Enabled
 ```
 
 ## Usage
@@ -89,6 +90,7 @@ Run any agent directly for focused, deep analysis:
 /speckit.review.errors     # Error handling review
 /speckit.review.types      # Type design analysis
 /speckit.review.simplify   # Code simplification suggestions
+/speckit.review.tasks      # Tasks marked done with no matching code (report only)
 ```
 
 Each agent auto-detects changed files independently when invoked directly.
@@ -117,7 +119,7 @@ Model ids in the examples are unconfirmed.
 1. Add `examples/litellm/config.yaml` and `classifiers.py` to your gateway and fill in the placeholders.
 2. Merge `examples/opencode/opencode.jsonc` into `~/.config/opencode/opencode.jsonc`, and copy `examples/opencode/agents/*.md` to `~/.config/opencode/agents/`. Fill in the placeholders for the `local` provider and `review-budget` agent.
 3. Optional spec and plan critics ([extensions/critic](extensions/critic/README.md)): `specify extension add --dev /path/to/spec-kit-review/extensions/critic`
-4. Pin the six aspect commands and `/speckit.analyze` to their subagents (after installing the review extension): `specify preset add --dev /path/to/spec-kit-review/examples/preset`. Spec Kit passes `agent:` through for Markdown commands, not in skills mode.
+4. Pin the six aspect commands, `/speckit.review.tasks` and `/speckit.analyze` to their subagents (after installing the review extension): `specify preset add --dev /path/to/spec-kit-review/examples/preset`. Spec Kit passes `agent:` through for Markdown commands, not in skills mode.
 
 ## Report Output
 
