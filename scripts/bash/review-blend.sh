@@ -3,7 +3,7 @@
 #
 #   review-blend.sh scope [--tier TIER] [-- FILE...]
 #   review-blend.sh arms  --id ID --severity SEVERITY --tier TIER
-#   review-blend.sh log   --file PATH --id ID --severity SEVERITY --tier TIER --arm AGENT --verdict VERDICT --reason TEXT
+#   review-blend.sh log   --file PATH --id ID --severity SEVERITY --tier TIER --arm AGENT --verdict VERDICT --reason TEXT [--agent NAME]
 #
 # EXIT CODES: 0 success, 1 error, 2 nothing to review (scope)
 
@@ -163,8 +163,12 @@ cmd_arms() {
 }
 
 cmd_log() {
-    local opt_file="" opt_id="" opt_severity="" opt_tier="" opt_arm="" opt_verdict="" opt_reason=""
-    parse_opts "file id severity tier arm verdict reason" "$@"
+    local opt_file="" opt_id="" opt_severity="" opt_tier="" opt_arm="" opt_verdict="" opt_reason="" opt_agent=""
+    local names="file id severity tier arm verdict reason"
+    # --agent is optional: it records the subagent that replaced the arm.
+    one_of --agent "$@" && names+=" agent"
+    parse_opts "$names" "$@"
+    [[ "$opt_agent" =~ ^[A-Za-z0-9._/-]*$ ]] || die "Invalid agent '$opt_agent'"
     check_severity "$opt_severity"
     check_tier "$opt_tier"
     one_of "$opt_arm" review-verify-a review-verify-b review-verify-c review-verify-d review-escalate \
@@ -172,9 +176,11 @@ cmd_log() {
     one_of "$opt_verdict" confirmed refuted unsure || die "Invalid verdict '$opt_verdict'"
 
     mkdir -p "$(dirname "$opt_file")"
-    printf '{"time":"%s","id":"%s","severity":"%s","tier":"%s","arm":"%s","verdict":"%s","reason":"%s"}\n' \
+    local agent_field=""
+    [[ -z "$opt_agent" ]] || agent_field=",\"agent\":\"$opt_agent\""
+    printf '{"time":"%s","id":"%s","severity":"%s","tier":"%s","arm":"%s","verdict":"%s","reason":"%s"%s}\n' \
         "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(json_escape "$opt_id")" "$opt_severity" "$opt_tier" \
-        "$opt_arm" "$opt_verdict" "$(json_escape "$opt_reason")" >> "$opt_file"
+        "$opt_arm" "$opt_verdict" "$(json_escape "$opt_reason")" "$agent_field" >> "$opt_file"
 }
 
 sub="${1:-}"

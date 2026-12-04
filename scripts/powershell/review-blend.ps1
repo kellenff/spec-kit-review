@@ -2,7 +2,7 @@
 #
 #   review-blend.ps1 scope [-Tier TIER] [-Files a,b]
 #   review-blend.ps1 arms  -Id ID -Severity SEVERITY -Tier TIER
-#   review-blend.ps1 log   -Path PATH -Id ID -Severity SEVERITY -Tier TIER -Arm AGENT -Verdict VERDICT -Reason TEXT
+#   review-blend.ps1 log   -Path PATH -Id ID -Severity SEVERITY -Tier TIER -Arm AGENT -Verdict VERDICT -Reason TEXT [-Agent NAME]
 #
 # EXIT CODES: 0 success, 1 error, 2 nothing to review (scope)
 param(
@@ -14,7 +14,8 @@ param(
     [string]$Path,
     [string]$Arm,
     [string]$Verdict,
-    [string]$Reason
+    [string]$Reason,
+    [string]$Agent
 )
 
 function Stop-Script([string]$Message, [int]$Code = 1) {
@@ -137,10 +138,14 @@ function Invoke-Log {
 
     $full = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
     $null = New-Item -ItemType Directory -Force -Path (Split-Path $full -Parent)
-    $line = [ordered]@{
+    if ($Agent -and $Agent -notmatch '^[A-Za-z0-9._/-]+$') { Stop-Script "Invalid agent '$Agent'" }
+    $entry = [ordered]@{
         time = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
         id = $Id; severity = $Severity; tier = $Tier; arm = $Arm; verdict = $Verdict; reason = $Reason
-    } | ConvertTo-Json -Compress
+    }
+    # -Agent is optional: it records the subagent that replaced the arm.
+    if ($Agent) { $entry.agent = $Agent }
+    $line = $entry | ConvertTo-Json -Compress
     [System.IO.File]::AppendAllText($full, "$line`n")
 }
 

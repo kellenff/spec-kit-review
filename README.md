@@ -133,6 +133,18 @@ The consolidated report includes:
 
 ## Configuration
 
+### Models
+
+Each role runs on a named subagent, and the subagent picks the model. To change this for one project, set `models` in `.specify/extensions/review/review-config.yml`:
+
+```yaml
+models:
+  code: my-code-reviewer     # a subagent defined in your harness
+  verify-a: my-verifier
+```
+
+Roles: `code`, `errors`, `tests`, `types`, `comments`, `simplify`, `second-code-pass`, `verify-a` to `verify-d`, `escalate`, `budget`. The map applies to `/speckit.review.run`, `.blend` and `.verify`. Directly invoked aspect commands, `/speckit.review.tasks` and the critics keep their pinned agent. To change a model everywhere, edit its alias in your LiteLLM config.
+
 ### Project Guidelines
 
 If project-specific guidelines exist (`.specify/memory/constitution.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, or equivalent), agents use them as additional review criteria for project-specific conventions and standards.
