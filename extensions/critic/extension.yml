@@ -19,6 +19,12 @@ provides:
     - name: "speckit.critic.plan"
       file: "commands/plan.md"
       description: "Critique plan.md against the spec and constitution"
+    - name: "speckit.critic.spec-reasoning"
+      file: "commands/spec-reasoning.md"
+      description: "REASONING-tier critique of spec.md; manual only"
+    - name: "speckit.critic.plan-reasoning"
+      file: "commands/plan-reasoning.md"
+      description: "REASONING-tier critique of plan.md; manual only"
 hooks:
   after_clarify:
     command: "speckit.critic.spec"

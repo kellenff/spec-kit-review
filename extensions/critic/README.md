@@ -6,6 +6,10 @@ Adversarial critique of `spec.md` and `plan.md` before implementation. Findings 
 |---------|-------|--------|-------|------|
 | `/speckit.critic.spec` | spec, constitution | `spec-critique.md` | `review-spec-critic` | after clarify |
 | `/speckit.critic.plan` | plan, spec, constitution | `plan-critique.md` | `review-plan-critic` | after plan |
+| `/speckit.critic.spec-reasoning` | as spec | `spec-critique.md` | `review-spec-critic-reasoning` | manual |
+| `/speckit.critic.plan-reasoning` | as plan | `plan-critique.md` | `review-plan-critic-reasoning` | manual |
+
+The `-reasoning` commands are for REASONING-tier features and bill pay-as-you-go models. They overwrite the standard critique file.
 
 ## Installation
 

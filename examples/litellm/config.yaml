@@ -27,6 +27,20 @@ model_list:
       input_cost_per_token: 0
       output_cost_per_token: 0
 
+  - model_name: review-spec-critic-reasoning   # REASONING flag only; OpenRouter (Gemini 4 Carbon)
+    litellm_params:
+      model: openrouter/google/gemini-4-carbon
+      reasoning_effort: high
+      api_key: os.environ/OPENROUTER_API_KEY
+      extra_body: { provider: { data_collection: deny } }
+
+  - model_name: review-plan-critic-reasoning   # REASONING flag only; OpenRouter (GPT-6.2 Astra)
+    litellm_params:
+      model: openrouter/openai/gpt-6.2-astra
+      reasoning_effort: high
+      api_key: os.environ/OPENROUTER_API_KEY
+      extra_body: { provider: { data_collection: deny } }
+
   # --- Finders (OpenCode Go) ---
   - model_name: review-code
     litellm_params:
