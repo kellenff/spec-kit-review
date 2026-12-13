@@ -121,6 +121,32 @@ Model ids in the examples are unconfirmed.
 3. Optional spec and plan critics ([extensions/critic](extensions/critic/README.md)): `specify extension add --dev /path/to/spec-kit-review/extensions/critic`
 4. Pin the six aspect commands, `/speckit.review.tasks` and `/speckit.analyze` to their subagents (after installing the review extension): `specify preset add --dev /path/to/spec-kit-review/examples/preset`. Spec Kit passes `agent:` through for Markdown commands, not in skills mode.
 
+## Thorough Review (Claude plugin)
+
+The same review as one skill, `thorough-review`, for any agent that loads skills. Model routing uses capability tiers from a small table of [Paseo](https://paseo.sh) profiles instead of named subagents. The spec-kit extension above is unchanged.
+
+- Try it locally: `claude --plugin-dir /path/to/spec-kit-review`
+- Install: `/plugin marketplace add kellenff/spec-kit-review`, then `/plugin install thorough-review@spec-kit-review`. A `Default commands/ folder is ignored` notice from Claude Code is expected.
+- Review your changes: `/thorough-review:thorough-review`, optionally with a tier word (`SIMPLE`, `MEDIUM`, `COMPLEX`, `REASONING`) or a file list.
+- Critique a spec, plan or design doc: the same command with the document's path.
+- Build the tier table from your Paseo profiles: `/thorough-review:setup`.
+
+```yaml
+tiers:                       # cheapest first; keys are model families, values are Paseo profile names
+  SIMPLE:    {claude: Sonnet 5.5}
+  MEDIUM:    {claude: Sonnet 5.5, gemini: Gemini 4 Neon}
+  COMPLEX:   {claude: Opus 5.5,   gemini: Gemini 4 Neon}
+  REASONING: {claude: Opus 5.5}     # used only when you force REASONING
+offsets:   {advisory: -1, critical-verifier: +1}
+subagents: {SIMPLE: haiku, MEDIUM: sonnet, COMPLEX: opus, REASONING: fable}
+```
+
+Your table lives in `~/.config/thorough-review/tiers.yml`; `.thorough-review/tiers.yml` in a project overrides it row by row.
+
+Reports carry labels: `single-family` (one model family did all the work), `in-chat` (no Paseo or subagents, so verdicts are self-checks), `same-family pair` (two verifiers of one finding came from the same family).
+
+Other harnesses: load `skills/thorough-review/` as a skill with the repository folder intact.
+
 ## Report Output
 
 The consolidated report includes:

@@ -1,0 +1,6 @@
+{
+  "name": "spec-kit-review",
+  "owner": { "name": "kellenff" },
+  "metadata": { "description": "Thorough review skill for Claude Code, from the spec-kit-review repository." },
+  "plugins": [{ "name": "thorough-review", "source": "./" }]
+}

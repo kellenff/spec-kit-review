@@ -1,0 +1,67 @@
+#!/usr/bin/env bats
+
+load "test_helper"
+
+@test "plugin manifest is valid and its setup command file exists" {
+    run cat "$PROJECT_ROOT/.claude-plugin/plugin.json"
+    assert_success
+    assert_valid_json "$output"
+    assert_equal "$(json_field "$output" name)" "thorough-review"
+    src="$(echo "$output" | python3 -c "import json,sys; print(json.load(sys.stdin)['commands']['setup']['source'])")"
+    assert_equal "$src" "./skills/thorough-review/setup.md"
+    [ -f "$PROJECT_ROOT/$src" ]
+}
+
+@test "marketplace lists the plugin at the repository root" {
+    run cat "$PROJECT_ROOT/.claude-plugin/marketplace.json"
+    assert_success
+    assert_valid_json "$output"
+    entry="$(echo "$output" | python3 -c "import json,sys; p=json.load(sys.stdin)['plugins'][0]; print(p['name'], p['source'])")"
+    assert_equal "$entry" "thorough-review ./"
+}
+
+@test "shipped tier table has empty tiers, the offsets and the fallback models" {
+    t="$PROJECT_ROOT/skills/thorough-review/tiers.yml"
+    grep -Eq '^tiers: \{\}$' "$t"
+    grep -Eq '^offsets: \{advisory: -1, critical-verifier: \+1\}$' "$t"
+    grep -Eq '^subagents: \{SIMPLE: haiku, MEDIUM: sonnet, COMPLEX: opus, REASONING: fable\}$' "$t"
+}
+
+@test "the spec-kit files the skill reads still exist" {
+    for f in commands/code.md commands/errors.md commands/tests.md commands/types.md \
+             commands/comments.md commands/simplify.md commands/tasks.md \
+             scripts/bash/review-blend.sh scripts/powershell/review-blend.ps1; do
+        [ -f "$PROJECT_ROOT/$f" ]
+    done
+}
+
+@test "skill is named thorough-review, links its files and carries the labels" {
+    s="$PROJECT_ROOT/skills/thorough-review"
+    grep -q '^name: thorough-review$' "$s/SKILL.md"
+    for word in code-review.md artifact.md setup.md tiers.yml single-family in-chat \
+                '~/.config/thorough-review/tiers.yml' '.thorough-review/tiers.yml'; do
+        grep -qF -- "$word" "$s/SKILL.md"
+    done
+}
+
+@test "skill files use no Claude-only path variables and name both scripts" {
+    s="$PROJECT_ROOT/skills/thorough-review"
+    run grep -rE 'CLAUDE_(PLUGIN_ROOT|SKILL_DIR|PLUGIN_DATA)' "$s"
+    assert_failure
+    grep -rq 'scripts/bash/review-blend.sh' "$s"
+    grep -rq 'scripts/powershell/review-blend.ps1' "$s"
+}
+
+@test "code review reference carries its file formats and labels" {
+    f="$PROJECT_ROOT/skills/thorough-review/code-review.md"
+    for word in '# Findings:' 'No findings.' '# Verdict' 'review-escalate' 'same-family pair' \
+                'Confirmed' 'Disputed' 'Refuted' 'Unverified' 'Advisory'; do
+        grep -qF -- "$word" "$f"
+    done
+}
+
+@test "artifact reference ends committee prompts with the no-edits suffix" {
+    f="$PROJECT_ROOT/skills/thorough-review/artifact.md"
+    grep -qF 'This is analysis only. Do NOT edit, create, or delete any files. Do NOT write code.' "$f"
+    grep -qF -- '-critique.md' "$f"
+}

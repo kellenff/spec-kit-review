@@ -1,0 +1,87 @@
+---
+name: thorough-review
+description: Use when asked for a thorough, adversarial or multi-model review of code changes (a diff, a branch, named files) or of a written artifact (a spec, plan or design doc).
+argument-hint: "[SIMPLE|MEDIUM|COMPLEX|REASONING] [files, or the path of a spec, plan or design doc]"
+---
+
+# Thorough Review
+
+## 1. Your role
+
+You orchestrate. Never hand orchestration to another agent. You report; you never edit the code or the artifact under review.
+
+## 2. Where things are
+
+- The repository root is two folders above this file.
+- Aspect prompts: `commands/<aspect>.md` in the repository root.
+- Scripts: `scripts/bash/review-blend.sh` and `scripts/powershell/review-blend.ps1` in the repository root. The PowerShell flags are `-Tier`, `-Id`, `-Severity`.
+- Beside this file: `code-review.md`, `artifact.md`, `setup.md`, `tiers.yml`.
+
+## 3. Pick the mode
+
+1. A path to, or a request about, a spec, plan or design document: follow `artifact.md`.
+2. Anything else: follow `code-review.md`.
+3. A tier word (`SIMPLE`, `MEDIUM`, `COMPLEX`, `REASONING`) in the arguments forces the tier.
+
+## 4. Load the tier table
+
+1. Read the shipped `tiers.yml`, then `~/.config/thorough-review/tiers.yml`, then `.thorough-review/tiers.yml`.
+2. A later file replaces an earlier one per top-level key and, inside `tiers`, per row.
+3. If neither the user file nor the project file exists, say so once, point to `setup.md` (`/thorough-review:setup` in Claude Code) and carry on.
+
+## 5. Resolve a row
+
+| Work | Row |
+|------|-----|
+| Gating reviewer: `code`, `errors`, `tests`, `second-code-pass` | the run tier |
+| Advisory reviewer: `types`, `comments`, `simplify`, `tasks` | one below the run tier |
+| Verifier of an Important | the run tier |
+| Verifier of a Critical | one above the run tier |
+| Extra verifier (a `review-escalate` line) | `REASONING` |
+
+- Rows never go below `SIMPLE` or above `COMPLEX`.
+- A run forced to `REASONING` resolves every line as a `COMPLEX` run does, except the last.
+- Rows for artifacts are in `artifact.md`.
+- A row is a map of family to Paseo profile name. Key order is preference order.
+
+## 6. Pick the rung
+
+Once per run. Name it in the report.
+
+1. `paseo`: the Paseo tools respond and at least one row you need resolves to an existing profile.
+   - Read the `paseo` and `paseo-handoff` skills and call `list_profiles` before creating any agent.
+   - Launch with `create_agent`, copying the profile's fields, or with the `paseo run` command when a shell script is the cheaper way to pass a long brief.
+   - `paseo run` takes `--provider <provider>/<model>`, `--thinking` and `--mode` from the profile. It cannot pass `options` or `systemPrompt`: launch a profile that has either with `create_agent`.
+   - Launch in the current workspace, never a worktree.
+   - Wait for the finish notices (`create_agent`) or for your background command to exit (`paseo run`). Never poll.
+2. `subagents`: otherwise, if the harness has a subagent tool.
+   - One fresh subagent per piece of work, on the model `subagents` gives for its row.
+   - Always labelled `single-family`.
+3. `in-chat`: otherwise.
+   - Do each piece yourself, one at a time.
+   - Labelled `in-chat`. Verdicts are self-checks.
+
+Missing or exhausted profiles:
+
+- A profile named in the table that does not exist, or whose quota `list_profiles` reports as exhausted: skip that family and name it in the report. Never substitute another.
+- Only one family left: label the run `single-family`.
+- Every Paseo family runs out mid-run: finish on `subagents` and say so.
+
+## 7. The results folder
+
+1. `<feature-dir>/reviews/` when a spec-kit feature folder resolves: named in the arguments, else `feature_directory` in `.specify/feature.json`, else `specs/<current branch>` if it exists.
+2. Otherwise `.thorough-review/reviews/`. When you create it, put a `.gitignore` containing `*` inside.
+
+## 8. Scratch files
+
+Dispatch scripts, briefs and agent logs go in a temporary folder (`mktemp -d`), never in the results folder or the project. The results folder holds only findings, verdicts, reports and critiques.
+
+## 9. Never
+
+- Present a partial review as complete; name every failed reviewer and verifier.
+- Present a single-family or in-chat review without its label.
+- Verify a finding with the family that raised it when another family is available.
+- Let a reviewer, verifier or critic edit anything but its own result file.
+- Use the `REASONING` row unless the user forced `REASONING`.
+- Choose the tier yourself; the script chooses.
+- Copy or rewrite the aspect prompts; use `commands/<aspect>.md` as it is.

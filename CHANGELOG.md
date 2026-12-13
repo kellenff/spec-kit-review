@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude plugin and skill: `thorough-review` — tiered review of code and written artifacts through Paseo profiles, harness subagents or the chat, with `/thorough-review:setup` to build the tier table
 - `models` map in `review-config.yml` to send a role to a different subagent; `review-blend log` records it with `--agent`
 - Command: `/speckit.review.tasks` — flags tasks marked done with no matching code
 - Critic commands: `speckit.critic.spec-reasoning` and `speckit.critic.plan-reasoning`, with OpenCode agents and LiteLLM aliases
