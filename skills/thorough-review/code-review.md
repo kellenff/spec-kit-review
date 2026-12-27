@@ -20,7 +20,7 @@ As in `SKILL.md` section 6. Once for the run.
 ## 3. Dispatch reviewers
 
 1. One reviewer per entry in `agents`, plus the tasks check below when it applies.
-2. At most three agents running at once, reviewers and verifiers alike.
+2. Keep to the concurrency limits in `SKILL.md` section 6, reviewers and verifiers alike.
 3. Walk `agents` in order. Give each aspect the next usable family in its row's key order, wrapping round. `second-code-pass` takes the family after the one `code` got and writes `findings/code-2.md`.
 4. Skip a family whose profile is missing or whose quota is exhausted, and name it in the report.
 

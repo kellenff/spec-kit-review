@@ -138,6 +138,7 @@ tiers:                       # cheapest first; keys are model families, values a
   COMPLEX:   {claude: Opus 5.5,   gemini: Gemini 4 Neon}
   REASONING: {claude: Opus 5.5}     # used only when you force REASONING
 offsets:   {advisory: -1, critical-verifier: +1}
+max-parallel: {qwen: 1}      # most agents of one family at once (three overall)
 subagents: {SIMPLE: haiku, MEDIUM: sonnet, COMPLEX: opus, REASONING: fable}
 ```
 

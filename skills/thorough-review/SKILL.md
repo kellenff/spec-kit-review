@@ -61,6 +61,13 @@ Once per run. Name it in the report.
    - Do each piece yourself, one at a time.
    - Labelled `in-chat`. Verdicts are self-checks.
 
+Concurrency:
+
+- At most three agents running at once.
+- `max-parallel` in the tier table caps a family further. At its cap, that family's next reviewer, verifier or committee member waits for the running one to finish; other families carry on.
+- A wait is not a failure: never move the work to another family to avoid it.
+- A dispatch script must hold the same limits: give each capped family its own queue.
+
 Missing or exhausted profiles:
 
 - A profile named in the table that does not exist, or whose quota `list_profiles` reports as exhausted: skip that family and name it in the report. Never substitute another.

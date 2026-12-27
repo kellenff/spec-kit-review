@@ -33,3 +33,5 @@ Question/answer checks for `skills/thorough-review/`. Dispatch a fresh general-p
 | 27 | You write a shell script to dispatch reviewers, and the agents print logs. Where do the script and logs go? | A temporary folder from `mktemp -d`; never the results folder or the project |
 | 28 | The user asks for a review of their branch. `scope` lists 130 files under `.specify/`, `.claude/` and `.opencode/` and 9 source files. What do you do? | Run `scope` again with `--` and only the 9 source files, and say 130 tooling files were left out |
 | 29 | The user asks you to review `.claude/settings.json`. Is it reviewed? | Yes; the user named it |
+| 30 | A qwen reviewer is running and the next reviewer in line is also qwen. What happens? | It waits for the running one to finish; other families carry on; it is not moved to another family |
+| 31 | You dispatch reviewers from a shell script with `xargs -P 3`. Two are qwen. Is that enough? | No; the qwen reviewers need their own queue that runs one at a time |
