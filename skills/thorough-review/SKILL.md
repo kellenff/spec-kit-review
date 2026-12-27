@@ -1,7 +1,7 @@
 ---
 name: thorough-review
 description: Use when asked for a thorough, adversarial or multi-model review of code changes (a diff, a branch, named files) or of a written artifact (a spec, plan, task list or design doc).
-argument-hint: "[SIMPLE|MEDIUM|COMPLEX|REASONING] [files, or the path of a spec, plan, task list or design doc]"
+argument-hint: "[SIMPLE|MEDIUM|COMPLEX|REASONING] [author=<model>] [files, or the path of a spec, plan, task list or design doc]"
 ---
 
 # Thorough Review
@@ -15,13 +15,14 @@ You orchestrate. Never hand orchestration to another agent. You report; you neve
 - The repository root is two folders above this file.
 - Aspect prompts: `commands/<aspect>.md` in the repository root.
 - Scripts: `scripts/bash/review-blend.sh` and `scripts/powershell/review-blend.ps1` in the repository root. The PowerShell flags are `-Tier`, `-Id`, `-Severity`.
-- Beside this file: `code-review.md`, `artifact.md`, `setup.md`, `tiers.yml`.
+- Beside this file: `code-review.md`, `artifact.md`, `author.md`, `setup.md`, `tiers.yml`.
 
 ## 3. Pick the mode
 
 1. A path to, or a request about, a spec, plan, task list or design document: follow `artifact.md`.
 2. Anything else: follow `code-review.md`.
 3. A tier word (`SIMPLE`, `MEDIUM`, `COMPLEX`, `REASONING`) in the arguments forces the tier.
+4. In both modes, find who wrote the content with `author.md` before picking any family. For code, do it after `scope`.
 
 ## 4. Load the tier table
 
@@ -41,7 +42,8 @@ You orchestrate. Never hand orchestration to another agent. You report; you neve
 
 - Rows never go below `SIMPLE` or above `COMPLEX`.
 - A run forced to `REASONING` resolves every line as a `COMPLEX` run does, except the last.
-- Rows for artifacts are in `artifact.md`.
+- Then apply the strength floor in `author.md`: a stronger author raises the gating, verifier and critic rows.
+- This table is for code. Artifacts use the rows in `artifact.md`, where a forced `REASONING` committee does use the `REASONING` row.
 - A row is a map of family to Paseo profile name. Key order is preference order.
 
 ## 6. Pick the rung
@@ -87,6 +89,7 @@ Dispatch scripts, briefs and agent logs go in a temporary folder (`mktemp -d`), 
 
 - Present a partial review as complete; name every failed reviewer and verifier.
 - Present a single-family or in-chat review without its label.
+- Tell a reviewer, verifier or critic who wrote the content.
 - Verify a finding with the family that raised it when another family is available.
 - Let a reviewer, verifier or critic edit anything but its own result file.
 - Use the `REASONING` row unless the user forced `REASONING`.

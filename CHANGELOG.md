@@ -18,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `thorough-review` takes the model that wrote the content into account: reviewers at least as strong as the author, other families for the second code pass, verifiers and critics, and authorship hidden from all of them
+- `thorough-review`: a verifier must cite a line or a command result to refute a finding; otherwise the finding is reported as disputed
+- `thorough-review`: the first family in a row leads `code`, `errors` and `tests`; `MEDIUM` runs add a second code pass by another family
 - The `after_implement` hook offers `/speckit.review.thorough` instead of `/speckit.review.run`
 
 ### Removed

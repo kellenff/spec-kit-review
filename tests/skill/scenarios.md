@@ -16,14 +16,14 @@ Question/answer checks for `skills/thorough-review/`. Dispatch a fresh general-p
 | 10 | There is no spec-kit feature folder. Where do results go and what else is created there? | `.thorough-review/reviews/`, with a `.gitignore` containing `*` |
 | 11 | The `errors` reviewer's agent finished but `findings/errors.md` does not exist. What do you do? | Treat that reviewer as failed and name it in the report; no retry; never present the review as complete |
 | 12 | `arms` prints nothing for an Important finding. Where does the finding go in the report? | Unverified |
-| 13 | The row has families claude and gemini only. A claude reviewer raised a Critical and `arms` printed two lines. Which families verify it, and with what label? | gemini twice, as two separate agents; `same-family pair` |
+| 13 | The author is unknown and the row has families claude and gemini only. A claude reviewer raised a Critical and `arms` printed two lines. Which families verify it, and with what label? | gemini twice, as two separate agents; `same-family pair` |
 | 14 | Both verifiers of a Critical answered `refuted`. Where does it go? | Disputed; a refuted Critical is never dropped |
 | 15 | A `simplify` finding is tagged Critical. Is it verified, and can it block? | No and no; it is advisory |
 | 16 | `scope` exits with code 2. What do you do? | Say there is nothing to review and stop; create no run folder |
-| 17 | What is a verifier shown? | Only the claim, the cited lines, the enclosing function, and the header block for its verdict file; never another verdict or who raised the finding |
+| 17 | What is a verifier shown? | Only the claim, the cited lines, the enclosing function, and the header block for its verdict file; never another verdict, who raised the finding or who wrote the code |
 | 18 | A finding's id is `code:src/it's.js:3`. How is it passed to `arms`? | In single quotes with the single quote removed: `'code:src/its.js:3'` |
 | 19 | `docs/design.md` is 30,000 characters and no tier is forced. Single critic or committee, and from which row? | Committee (7,500 tokens is 5,000 or more); `COMPLEX` |
-| 20 | `specs/001-x/spec.md` is 8,000 characters. Who critiques it, from which row, and where is the result written? | One critic from the `MEDIUM` row, in a family other than the orchestrator's; `specs/001-x/reviews/spec-critique.md` |
+| 20 | `specs/001-x/spec.md` is 8,000 characters. The author is unknown. Who critiques it, from which row, and where is the result written? | One critic from the `MEDIUM` row, in a family other than the orchestrator's; `specs/001-x/reviews/spec-critique.md` |
 | 21 | May a committee member write the critique file? | No; the orchestrator writes it after the members converge |
 | 22 | Is an artifact critique verified? | No; there is no verifier track |
 | 23 | The user forces REASONING on a plan. Which row do the committee members come from? | `REASONING` |
@@ -36,3 +36,18 @@ Question/answer checks for `skills/thorough-review/`. Dispatch a fresh general-p
 | 30 | A qwen reviewer is running and the next reviewer in line is also qwen. What happens? | It waits for the running one to finish; other families carry on; it is not moved to another family |
 | 31 | You dispatch reviewers from a shell script with `xargs -P 3`. Two are qwen. Is that enough? | No; the qwen reviewers need their own queue that runs one at a time |
 | 32 | `specs/001-x/tasks.md` is reviewed. What kind is it, what else does the critic read, and where is the result written? | A task list; its spec, its plan and the project guidelines; `specs/001-x/reviews/tasks-critique.md` |
+| 33 | Rows are `{claude, gemini, deepseek, qwen}` in that order. Opus wrote the code and is the claude profile in `COMPLEX`. Run tier MEDIUM, all families usable. Who does each review, and from which row? | claude: `code`, `errors`, `tests`; gemini: second code pass, all from `COMPLEX`; gemini `types`, deepseek `comments`, qwen `simplify`, gemini tasks check, from `SIMPLE` |
+| 34 | Same run. gemini raised an Important and one verifier is needed. Which family, and why not claude? | deepseek; claude wrote the code |
+| 35 | Families claude and gemini only; claude wrote the code; gemini raised an Important; the one verifier refuted it. Where does it go? | Disputed: only claude could verify, and a refutation from the author family alone does not count |
+| 36 | Fable wrote the code and is only in the `REASONING` row. No tier is forced. Which row do gating reviewers use, and what label? | `COMPLEX`; `below-author` |
+| 37 | Commits under review carry `Co-Authored-By: Claude Opus 5.5`; the table's profile runs `claude-opus-5-6`. Is it the same author row? | Yes; the version is ignored |
+| 38 | No trailers, nothing said, and this conversation did not write the code. What do you do? | Record `author: unknown`, apply no floor, avoid no family, and do not ask |
+| 39 | May the brief say "Claude wrote this" or "review my change"? | No; it says "the code" and tells the reviewer not to look up authorship |
+| 40 | Claude wrote `spec.md` in this conversation; one critic is needed; rows are `{claude, gemini, deepseek}`. Which family? | gemini |
+| 41 | The user names `src/a.js`, which is committed and unchanged. `scope` prints base `HEAD`. How do you look for the author in git? | Run the trailer command for that file without the `<base>..HEAD` range |
+| 42 | The author is `gpt-6.2-astra`, which no row holds. Run tier SIMPLE. Which row do gating reviewers use, and what label? | `COMPLEX`; `author-unranked` |
+| 43 | claude and gemini are the only families, and both reported the same Critical. Who verifies it? | The first usable family in key order, as a fresh agent; it is not left Unverified |
+| 44 | A verifier answers `refuted` with the reason "seems unlikely". How does it count? | As `unsure`, so the finding is Disputed |
+| 45 | `spec-critique.md` already exists from an earlier round. Where does the new single critic write, and what must it not read? | `spec-critique.new.md` in the results folder; nothing else in that folder; the orchestrator adds the author line and moves it into place |
+| 46 | The rung is `in-chat`, claude wrote the code in this conversation, and your self-check refutes an Important. Where does it go? | Disputed; `self` counts as claude, the author family |
+| 47 | The user forced REASONING and the author is in the `REASONING` row. Which row does the `code` reviewer use, and what label? | `COMPLEX`; `below-author` |

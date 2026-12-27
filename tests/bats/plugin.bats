@@ -39,7 +39,7 @@ load "test_helper"
 @test "skill is named thorough-review, links its files and carries the labels" {
     s="$PROJECT_ROOT/skills/thorough-review"
     grep -q '^name: thorough-review$' "$s/SKILL.md"
-    for word in code-review.md artifact.md setup.md tiers.yml single-family in-chat \
+    for word in code-review.md artifact.md author.md setup.md tiers.yml single-family in-chat \
                 '~/.config/thorough-review/tiers.yml' '.thorough-review/tiers.yml'; do
         grep -qF -- "$word" "$s/SKILL.md"
     done
@@ -56,7 +56,7 @@ load "test_helper"
 @test "code review reference carries its file formats and labels" {
     f="$PROJECT_ROOT/skills/thorough-review/code-review.md"
     for word in '# Findings:' 'No findings.' '# Verdict' 'review-escalate' 'same-family pair' \
-                'Confirmed' 'Disputed' 'Refuted' 'Unverified' 'Advisory'; do
+                'below-author' '- author:' 'Confirmed' 'Disputed' 'Refuted' 'Unverified' 'Advisory'; do
         grep -qF -- "$word" "$f"
     done
 }

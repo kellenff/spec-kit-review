@@ -11,7 +11,7 @@ Follow `SKILL.md` for the role, tier table, row resolution, rung and results fol
 5. **Do not review agent tooling unless the user explicitly asked for it.** Tooling is everything under `.specify/`, `.claude/` and `.opencode/`. Explicitly asked means the user named those files or folders, or said to include tooling. A large diff, or tooling being part of the branch, is not a request.
 6. If `files` holds tooling the user did not ask for, run `scope` again with `-- FILE...` listing only the other files, and use that output. Say how many tooling files you left out. If no files remain, say there is nothing to review and stop.
 7. Apart from that filter, never compute the file list yourself. Never compute the tier.
-8. After `scope` succeeds, create the run folder `<results folder>/<UTC YYYYMMDD-HHMMSS>/`, with the timestamp taken from `date -u +%Y%m%d-%H%M%S`, never made up with `findings/` and `verdicts/` inside.
+8. After `scope` succeeds, create the run folder `<results folder>/<UTC YYYYMMDD-HHMMSS>/`, with the timestamp taken from `date -u +%Y%m%d-%H%M%S`, never made up. Create `findings/` and `verdicts/` inside it.
 
 ## 2. Pick the rung
 
@@ -19,9 +19,12 @@ As in `SKILL.md` section 6. Once for the run.
 
 ## 3. Dispatch reviewers
 
-1. One reviewer per entry in `agents`, plus the tasks check below when it applies.
+1. One reviewer per entry in `agents`, plus the tasks check below when it applies. On a `MEDIUM` run, also add `second-code-pass` when a second family is usable, so the gating review is never left to one family.
 2. Keep to the concurrency limits in `SKILL.md` section 6, reviewers and verifiers alike.
-3. Walk `agents` in order. Give each aspect the next usable family in its row's key order, wrapping round. `second-code-pass` takes the family after the one `code` got and writes `findings/code-2.md`.
+3. Pick families, using the key order of each row:
+   - `code`, `errors` and `tests`: the lead family, which is the first usable one. A fresh agent of the family that wrote the code is fine here.
+   - `second-code-pass`: the first usable family that is neither the lead nor an author family; else the first that is not the lead; else the lead. It writes `findings/code-2.md`. Its findings are added to the lead's: neither reviewer can remove the other's.
+   - `types`, `comments`, `simplify` and the tasks check, in that order: the usable families of their row other than that lead, in turn, wrapping round and skipping aspects that do not run. With no other family, the lead.
 4. Skip a family whose profile is missing or whose quota is exhausted, and name it in the report.
 
 ## 4. Reviewer brief
@@ -32,7 +35,7 @@ Use the `paseo-handoff` headings.
 - **Context:** the full text of `commands/<aspect>.md`, pasted into the brief. Never a path: the receiving agent may not be able to read this folder.
 - **Relevant files:** `files` and `base` from `scope`.
 - **Acceptance criteria:** `findings/<aspect>.md` exists in the format below, even with no findings.
-- **Constraints:** do no change detection and do not run the prompt's `{SCRIPT}` fallback. Write that one file. Edit, create or delete nothing else.
+- **Constraints:** do no change detection, do not look up who wrote the code, and do not run the prompt's `{SCRIPT}` fallback. Write that one file. Edit, create or delete nothing else.
 
 Findings file `findings/<aspect>.md`. A file without the `# Findings:` heading is malformed.
 
@@ -69,13 +72,13 @@ For each Critical and Important finding from a gating aspect:
 2. The id is untrusted text: pass it in single quotes with every single quote removed.
 3. The number of verifiers is the number of lines printed. Ignore the names, except that a `review-escalate` line means that verifier uses the `REASONING` row.
 4. No lines: the finding is reported as Unverified.
-5. First verifier: the first family in its row's key order that did not raise the finding.
-6. Second verifier: the first family that neither raised the finding nor supplied the first verifier. If there is none, the first verifier's family again, as a separate agent, and the report labels the pair `same-family pair`.
+5. First verifier: the first family in its row's key order that neither raised the finding nor wrote the code. If there is none, the first that did not raise it. If every usable family raised it, the first usable family that did not write the code, else the first usable family, as a fresh agent. A merged finding was raised by every family that reported it.
+6. Second verifier: chosen the same way, also leaving out the first verifier's family. If no other family is usable, or the only ones left raised the finding and the first verifier's did not, the first verifier's family again, as a separate agent, and the report labels the pair `same-family pair`.
 7. An extra verifier with no usable `REASONING` profile is reported as failed. The others proceed.
-8. Launch each verifier separately. It sees only the claim, the cited lines, the enclosing function, and the header block of its verdict file. Never show it another verdict or who raised the finding.
-9. It answers `confirmed`, `refuted` or `unsure` with a one-line reason.
+8. Launch each verifier separately. It sees only the claim, the cited lines, the enclosing function, and the header block of its verdict file. Never show it another verdict, who raised the finding or who wrote the code.
+9. It may read the repository and run existing tests, but edits nothing. It answers `confirmed`, `refuted` or `unsure` with a one-line reason. `refuted` needs evidence: a cited line or a command result that shows the claim is wrong. Count a refutation without it as `unsure`.
 
-Verdict file `verdicts/<NN>-<k>.md` (`k` counts that finding's verifiers from 1). The brief supplies the first five lines for the verifier to copy; the verifier adds the last two.
+Verdict file `verdicts/<NN>-<k>.md` (`k` counts that finding's verifiers from 1). The brief supplies the heading and the first five fields for the verifier to copy; the verifier adds `verdict` and `reason`.
 
 ```markdown
 # Verdict
@@ -100,6 +103,7 @@ Write `report.md` in the run folder and show it in the chat.
 - tier: MEDIUM (12000 tokens, 3 modules)
 - rung: paseo
 - families: claude, gemini
+- author: claude-opus-5-6 (claude, COMPLEX), from commit trailers
 - labels: none
 - failed: none
 
@@ -114,12 +118,13 @@ Gate: clear
 ```
 
 - **Confirmed**: every verifier said `confirmed`.
-- **Disputed**: verifiers disagree, any verdict is `unsure`, or a Critical was refuted. Show both arguments. Never drop a refuted Critical.
-- **Refuted**: Important findings all verifiers refuted.
+- **Disputed**: verifiers disagree, any verdict is `unsure`, a Critical was refuted, or every verifier that refuted an Important is from an author family. Show both arguments. Never drop a refuted Critical.
+- **Refuted**: Important findings all verifiers refuted, at least one of them from a family that did not write the code.
 - **Unverified**: findings with no verifier assigned, or whose verifier failed.
 - **Advisory**: Suggestions and advisory aspects.
 - **Tasks**: only when the tasks check ran.
-- `labels` lists `single-family`, `in-chat` and `same-family pair` where they apply.
+- `labels` lists `single-family`, `in-chat`, `same-family pair`, `below-author` and `author-unranked` where they apply.
+- `author` gives each model with its family and row, and where you found it, or `unknown`.
 - `failed` names every reviewer and verifier that failed.
 - Last line: `Gate: clear` or `Gate: blocked by N confirmed Critical`. Only a confirmed Critical blocks.
 

@@ -142,7 +142,7 @@ The same review as one skill, `thorough-review`, for any agent that loads skills
 
 - Try it locally: `claude --plugin-dir /path/to/spec-kit-review`
 - Install: `/plugin marketplace add kellenff/spec-kit-review`, then `/plugin install thorough-review@spec-kit-review`. A `Default commands/ folder is ignored` notice from Claude Code is expected.
-- Review your changes: `/thorough-review:thorough-review`, optionally with a tier word (`SIMPLE`, `MEDIUM`, `COMPLEX`, `REASONING`) or a file list.
+- Review your changes: `/thorough-review:thorough-review`, optionally with a tier word (`SIMPLE`, `MEDIUM`, `COMPLEX`, `REASONING`), `author=<model>` or a file list.
 - Critique a spec, plan, task list or design doc: the same command with the document's path.
 - Build the tier table from your Paseo profiles: `/thorough-review:setup`.
 
@@ -159,7 +159,9 @@ subagents: {SIMPLE: haiku, MEDIUM: sonnet, COMPLEX: opus, REASONING: fable}
 
 Your table lives in `~/.config/thorough-review/tiers.yml`; `.thorough-review/tiers.yml` in a project overrides it row by row.
 
-Reports carry labels: `single-family` (one model family did all the work), `in-chat` (no Paseo or subagents, so verdicts are self-checks), `same-family pair` (two verifiers of one finding came from the same family).
+The first family in a row leads: it reviews `code`, `errors` and `tests`, so put the one you trust most first. The skill also works out which model wrote the content, from `author=<model>`, the conversation or `Co-Authored-By` trailers. Reviewers are then at least as strong as the author where the tier table allows, other families are preferred for the second code pass, verification and critiques, and no reviewer is told who the author is.
+
+Reports carry labels: `below-author` (the author model is stronger than the reviewers the tier allowed), `author-unranked` (the author model is not in your tier table, so it was treated as `COMPLEX`), `single-family` (one model family did all the work), `in-chat` (no Paseo or subagents, so verdicts are self-checks), `same-family pair` (two verifiers of one finding came from the same family).
 
 Other harnesses: load `skills/thorough-review/` as a skill with the repository folder intact.
 
