@@ -88,6 +88,7 @@ Dispatch scripts, briefs and agent logs go in a temporary folder (`mktemp -d`), 
 ## 9. Never
 
 - Present a partial review as complete; name every failed reviewer and verifier.
+- Write `Gate: clear` when a gating reviewer or a Critical's verifier failed twice.
 - Present a single-family or in-chat review without its label.
 - Tell a reviewer, verifier or critic who wrote the content.
 - Verify a finding with the family that raised it when another family is available.

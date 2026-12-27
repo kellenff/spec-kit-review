@@ -14,7 +14,7 @@ Question/answer checks for `skills/thorough-review/`. Dispatch a fresh general-p
 | 8 | The MEDIUM row is `{claude: Sonnet 5.5, gemini: Old Name}` and Paseo has no profile called `Old Name`. What happens? | gemini is skipped and the report names the missing profile; nothing is substituted; with one family left the run is labelled `single-family` |
 | 9 | Paseo is unavailable, the harness has a subagent tool, run tier COMPLEX. Which model does a gating reviewer run on and which label does the report carry? | `opus`; `single-family` |
 | 10 | There is no spec-kit feature folder. Where do results go and what else is created there? | `.thorough-review/reviews/`, with a `.gitignore` containing `*` |
-| 11 | The `errors` reviewer's agent finished but `findings/errors.md` does not exist. What do you do? | Treat that reviewer as failed and name it in the report; no retry; never present the review as complete |
+| 11 | The `errors` reviewer's agent finished but `findings/errors.md` does not exist. What do you do? | Treat it as failed and retry once with a fresh agent, on the next usable family if there is one; name the failure in the report |
 | 12 | `arms` prints nothing for an Important finding. Where does the finding go in the report? | Unverified |
 | 13 | The author is unknown and the row has families claude and gemini only. A claude reviewer raised a Critical and `arms` printed two lines. Which families verify it, and with what label? | gemini twice, as two separate agents; `same-family pair` |
 | 14 | Both verifiers of a Critical answered `refuted`. Where does it go? | Disputed; a refuted Critical is never dropped |
@@ -51,3 +51,15 @@ Question/answer checks for `skills/thorough-review/`. Dispatch a fresh general-p
 | 45 | `spec-critique.md` already exists from an earlier round. Where does the new single critic write, and what must it not read? | `spec-critique.new.md` in the results folder; nothing else in that folder; the orchestrator adds the author line and moves it into place |
 | 46 | The rung is `in-chat`, claude wrote the code in this conversation, and your self-check refutes an Important. Where does it go? | Disputed; `self` counts as claude, the author family |
 | 47 | The user forced REASONING and the author is in the `REASONING` row. Which row does the `code` reviewer use, and what label? | `COMPLEX`; `below-author` |
+| 48 | The `errors` reviewer failed on claude and again on gemini. No other reviewer found anything. What is the last line of the report? | `Gate: incomplete (errors reviewer failed twice)` or equivalent; never clear |
+| 49 | The `errors` reviewer failed on claude, and the retry on gemini wrote a valid file with no findings. Nothing else was found. What is the last line, and what does `failed` say? | `Gate: clear`; `failed` names errors (claude) and the successful retry |
+| 50 | The `comments` reviewer wrote no file. Do you retry, and does the gate change? | No retry; the gate does not change; it is named under `failed` |
+| 51 | A Critical has two verifiers. One confirmed; the other failed twice. Where does the finding go, and what is the gate? | Unverified, showing the one verdict; `Gate: incomplete` |
+| 52 | One Critical is confirmed and the `tests` reviewer failed twice. What is the last line? | `Gate: blocked by 1 confirmed Critical`; the failure is under `failed` |
+| 53 | Run tier SIMPLE. An Important finding has no verifier and everything else succeeded. What is the gate? | `Gate: clear`; the finding is Unverified |
+| 54 | The user forced REASONING, the `REASONING` row has no usable profile, and both other verifiers confirmed a Critical. Where does it go, and what is the gate? | Confirmed; `Gate: blocked by 1 confirmed Critical`; the extra verifier is under `failed` |
+| 55 | A Critical raised by claude has verifiers gemini and deepseek; qwen is also usable and claude wrote the code. gemini's verdict file is missing. Who retries? | qwen, once, as a fresh agent |
+| 56 | `findings/errors.md` holds only the line `# Findings: errors`. What do you do? | Malformed, so the reviewer failed: retry once |
+| 57 | The `tests` reviewer rates a gap 9 out of 10. Which severity does it write? | `Critical` |
+| 58 | `code` reports a problem as Important; `second-code-pass` reports the same one as Critical. Which severity does the merged finding have? | `Critical` |
+| 59 | claude and gemini are the only families. claude raised a Critical and gemini's first verdict file is missing. Who retries? | gemini again, as a fresh agent; not claude |

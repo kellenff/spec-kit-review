@@ -56,7 +56,8 @@ load "test_helper"
 @test "code review reference carries its file formats and labels" {
     f="$PROJECT_ROOT/skills/thorough-review/code-review.md"
     for word in '# Findings:' 'No findings.' '# Verdict' 'review-escalate' 'same-family pair' \
-                'below-author' '- author:' 'Confirmed' 'Disputed' 'Refuted' 'Unverified' 'Advisory'; do
+                'below-author' '- author:' 'Confirmed' 'Disputed' 'Refuted' 'Unverified' 'Advisory' \
+                'Gate: clear' 'Gate: blocked by' 'Gate: incomplete'; do
         grep -qF -- "$word" "$f"
     done
 }

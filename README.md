@@ -163,6 +163,8 @@ The first family in a row leads: it reviews `code`, `errors` and `tests`, so put
 
 Reports carry labels: `below-author` (the author model is stronger than the reviewers the tier allowed), `author-unranked` (the author model is not in your tier table, so it was treated as `COMPLEX`), `single-family` (one model family did all the work), `in-chat` (no Paseo or subagents, so verdicts are self-checks), `same-family pair` (two verifiers of one finding came from the same family).
 
+A code review ends with a gate line: `clear`, `blocked by N confirmed Critical`, or `incomplete` when a gating reviewer (`code`, `errors`, `tests`, second code pass) or a Critical's verifier failed, was retried once on another family where possible, and failed again. Rerun an `incomplete` review; it is not a pass.
+
 Other harnesses: load `skills/thorough-review/` as a skill with the repository folder intact.
 
 ## Report Output
