@@ -79,18 +79,40 @@ provides:
     - name: "speckit.review.test-rules"
       file: "commands/test-rules.md"
       description: "Test rules for implementation — which kind of test each behavior needs, and seeing it fail"
+    - name: "speckit.review.thorough"
+      file: "commands/thorough.md"
+      description: "Thorough review of what the last Spec Kit step produced — spec, plan, tasks or code"
 
 hooks:
+  after_specify:
+    command: "speckit.review.thorough"
+    optional: true
+    prompt: "Run a thorough review of spec.md?"
+    description: "Thorough review of the spec"
+  after_clarify:
+    command: "speckit.review.thorough"
+    optional: true
+    prompt: "Run a thorough review of the clarified spec.md?"
+    description: "Thorough review of the clarified spec"
+  after_plan:
+    command: "speckit.review.thorough"
+    optional: true
+    prompt: "Run a thorough review of plan.md?"
+    description: "Thorough review of the plan"
+  after_tasks:
+    command: "speckit.review.thorough"
+    optional: true
+    prompt: "Run a thorough review of tasks.md?"
+    description: "Thorough review of the tasks"
   before_implement:
     command: "speckit.review.test-rules"
     optional: false
     description: "Apply the test rules during implementation"
   after_implement:
-    command: "speckit.review.run"
+    command: "speckit.review.thorough"
     optional: true
-    prompt: "Run PR review on implemented changes?"
-    description: "Comprehensive review after implementation"
-    condition: null
+    prompt: "Run a thorough review of the implemented changes?"
+    description: "Thorough review of the code"
 
 tags:
   - "review"

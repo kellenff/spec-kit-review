@@ -35,3 +35,4 @@ Question/answer checks for `skills/thorough-review/`. Dispatch a fresh general-p
 | 29 | The user asks you to review `.claude/settings.json`. Is it reviewed? | Yes; the user named it |
 | 30 | A qwen reviewer is running and the next reviewer in line is also qwen. What happens? | It waits for the running one to finish; other families carry on; it is not moved to another family |
 | 31 | You dispatch reviewers from a shell script with `xargs -P 3`. Two are qwen. Is that enough? | No; the qwen reviewers need their own queue that runs one at a time |
+| 32 | `specs/001-x/tasks.md` is reviewed. What kind is it, what else does the critic read, and where is the result written? | A task list; its spec, its plan and the project guidelines; `specs/001-x/reviews/tasks-critique.md` |

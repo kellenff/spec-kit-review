@@ -4,11 +4,11 @@ Follow `SKILL.md` for the role, tier table, row resolution, rung and results fol
 
 ## 1. Kind
 
-`spec.md` is a spec, `plan.md` is a plan, anything else is a design, unless the user says otherwise.
+`spec.md` is a spec, `plan.md` is a plan, `tasks.md` is a task list, anything else is a design, unless the user says otherwise.
 
 ## 2. Results folder
 
-An artifact under `specs/<name>/` makes that folder the feature folder. The critique file is `<results folder>/<artifact file name without extension>-critique.md`: `spec-critique.md` or `plan-critique.md` inside a spec-kit feature.
+An artifact under `specs/<name>/` makes that folder the feature folder. The critique file is `<results folder>/<artifact file name without extension>-critique.md`: `spec-critique.md`, `plan-critique.md` or `tasks-critique.md` inside a spec-kit feature.
 
 ## 3. Size
 
@@ -27,9 +27,10 @@ Tag each finding Critical, Important or Suggestion and cite the section it conce
 
 - Spec: ambiguity, contradictions, missing edge cases, untestable requirements.
 - Plan: conflicts with project guidelines, hidden coupling, failure modes, slices that cannot run in parallel.
+- Task list: requirements or plan decisions no task covers, tasks nothing in the spec or plan asks for, wrong order or missing dependencies, `[P]` tasks that touch the same file, vague or uncheckable tasks, missing tests.
 - Design: unstated assumptions, gaps between the goals and the design, decisions without a reason, missing failure handling, anything a builder would have to guess.
 
-The critic also reads the project guidelines (`.specify/memory/constitution.md`, `CLAUDE.md` or equivalent) and, for a plan, its spec.
+The critic also reads the project guidelines (`.specify/memory/constitution.md`, `CLAUDE.md` or equivalent) and, for a plan, its spec; for a task list, its spec and plan. If one of those is missing, the critique says so.
 
 ## 6. Single critic
 

@@ -14,6 +14,7 @@ Post-implementation code review with specialized agents for code quality, commen
 - **Error Handling Reviewer** (`/speckit.review.errors`): Silent failure detection, catch block analysis, error logging
 - **Type Design Analyzer** (`/speckit.review.types`): Encapsulation, invariant expression, usefulness, and enforcement
 - **Code Simplifier** (`/speckit.review.simplify`): Clarity analysis, unnecessary complexity, redundant abstractions
+- **Thorough Review** (`/speckit.review.thorough`): Runs the `thorough-review` skill on what the last step produced; offered after specify, clarify, plan, tasks and implement
 - **Test Rules** (`/speckit.review.test-rules`): Loaded automatically by `/speckit.implement`; picks the kind of test each behavior needs and requires seeing it fail
 
 ## Installation
@@ -33,7 +34,7 @@ specify extension list
 # Should show:
 #  ✓ Review Extension (v1.1.0)
 #     Post-implementation comprehensive code review with specialized agents for code quality, comments, tests, error handling, type design, and simplification.
-#     Commands: 11 | Hooks: 2 | Status: Enabled
+#     Commands: 12 | Hooks: 6 | Status: Enabled
 ```
 
 ## Usage
@@ -96,6 +97,14 @@ Run any agent directly for focused, deep analysis:
 
 Each agent auto-detects changed files independently when invoked directly.
 
+## Review Hooks
+
+`/speckit.specify`, `/speckit.clarify`, `/speckit.plan`, `/speckit.tasks` and `/speckit.implement` each end by offering `/speckit.review.thorough`. It reviews what that step produced: `spec.md`, `plan.md`, `tasks.md` or the code. The hooks are optional, so nothing runs unless you accept. You can also run the command yourself, with a tier, a feature, an artifact (`spec`, `plan`, `tasks`) or file names as arguments.
+
+It uses the `thorough-review` skill files shipped with this extension, so the Claude plugin is not needed.
+
+This replaces the separate `critic` extension. If a project still has it, run `specify extension remove critic`; existing files in `specs/<feature>/reviews/` stay valid. For a `-reasoning` critique, use `/speckit.review.thorough REASONING`. Critiques no longer use `[NEEDS CLARIFICATION]` markers or block a gate: you decide what to fix. If you copied the example OpenCode setup, also delete `review-spec-critic*.md` and `review-plan-critic*.md` from `~/.config/opencode/agents/` and the matching aliases from your OpenCode and LiteLLM configs.
+
 ## Test Rules During Implementation
 
 `/speckit.implement` runs `/speckit.review.test-rules` first, through a mandatory `before_implement` hook. The rules match each piece of work to a kind of test (parser, core, collaboration, provider contract, focused integration or end-to-end), say when to write it, and require every important test to be seen failing. They follow the testing guidance of functional cells, but do not need that plugin. The project constitution wins over any rule it conflicts with.
@@ -125,17 +134,16 @@ Model ids in the examples are unconfirmed.
 
 1. Add `examples/litellm/config.yaml` and `classifiers.py` to your gateway and fill in the placeholders.
 2. Merge `examples/opencode/opencode.jsonc` into `~/.config/opencode/opencode.jsonc`, and copy `examples/opencode/agents/*.md` to `~/.config/opencode/agents/`. Fill in the placeholders for the `local` provider and `review-budget` agent.
-3. Optional spec and plan critics ([extensions/critic](extensions/critic/README.md)): `specify extension add --dev /path/to/spec-kit-review/extensions/critic`
-4. Pin the six aspect commands, `/speckit.review.tasks` and `/speckit.analyze` to their subagents (after installing the review extension): `specify preset add --dev /path/to/spec-kit-review/examples/preset`. Spec Kit passes `agent:` through for Markdown commands, not in skills mode.
+3. Pin the six aspect commands, `/speckit.review.tasks` and `/speckit.analyze` to their subagents (after installing the review extension): `specify preset add --dev /path/to/spec-kit-review/examples/preset`. Spec Kit passes `agent:` through for Markdown commands, not in skills mode.
 
 ## Thorough Review (Claude plugin)
 
-The same review as one skill, `thorough-review`, for any agent that loads skills. Model routing uses capability tiers from a small table of [Paseo](https://paseo.sh) profiles instead of named subagents. The spec-kit extension above is unchanged.
+The same review as one skill, `thorough-review`, for any agent that loads skills. Model routing uses capability tiers from a small table of [Paseo](https://paseo.sh) profiles instead of named subagents. The spec-kit extension above runs the same skill through `/speckit.review.thorough`.
 
 - Try it locally: `claude --plugin-dir /path/to/spec-kit-review`
 - Install: `/plugin marketplace add kellenff/spec-kit-review`, then `/plugin install thorough-review@spec-kit-review`. A `Default commands/ folder is ignored` notice from Claude Code is expected.
 - Review your changes: `/thorough-review:thorough-review`, optionally with a tier word (`SIMPLE`, `MEDIUM`, `COMPLEX`, `REASONING`) or a file list.
-- Critique a spec, plan or design doc: the same command with the document's path.
+- Critique a spec, plan, task list or design doc: the same command with the document's path.
 - Build the tier table from your Paseo profiles: `/thorough-review:setup`.
 
 ```yaml
@@ -177,7 +185,7 @@ models:
   verify-a: my-verifier
 ```
 
-Roles: `code`, `errors`, `tests`, `types`, `comments`, `simplify`, `second-code-pass`, `verify-a` to `verify-d`, `escalate`, `budget`. The map applies to `/speckit.review.run`, `.blend` and `.verify`. Directly invoked aspect commands, `/speckit.review.tasks` and the critics keep their pinned agent. To change a model everywhere, edit its alias in your LiteLLM config.
+Roles: `code`, `errors`, `tests`, `types`, `comments`, `simplify`, `second-code-pass`, `verify-a` to `verify-d`, `escalate`, `budget`. The map applies to `/speckit.review.run`, `.blend` and `.verify`. Directly invoked aspect commands and `/speckit.review.tasks` keep their pinned agent. `/speckit.review.thorough` uses its own tier table. To change a model everywhere, edit its alias in your LiteLLM config.
 
 ### Project Guidelines
 

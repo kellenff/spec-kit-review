@@ -39,7 +39,7 @@ one_of() {
 check_tier() { one_of "$1" SIMPLE MEDIUM COMPLEX REASONING || die "Invalid tier '$1'"; }
 check_severity() { one_of "$1" Critical Important Suggestion || die "Invalid severity '$1'"; }
 
-# Specs go to the critics; snapshots, evidence, lockfiles and generated files go to nobody.
+# Specs are critiqued as artifacts; snapshots, evidence, lockfiles and generated files go to nobody.
 excluded() {
     case "$1" in
         *.snap|.specify/bridge-snapshots/*|.specify/reviews/*|specs/*) return 0 ;;

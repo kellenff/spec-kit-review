@@ -9,15 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Command: `/speckit.review.thorough` — the `thorough-review` skill on what the last Spec Kit step produced, offered as an optional hook after specify, clarify, plan, tasks and implement
 - Command: `/speckit.review.test-rules`, run by `/speckit.implement` through a mandatory `before_implement` hook — which kind of test each behavior needs, when to write it, and seeing it fail
 - Claude plugin and skill: `thorough-review` — tiered review of code and written artifacts through Paseo profiles, harness subagents or the chat, with `/thorough-review:setup` to build the tier table
 - `models` map in `review-config.yml` to send a role to a different subagent; `review-blend log` records it with `--agent`
 - Command: `/speckit.review.tasks` — flags tasks marked done with no matching code
-- Critic commands: `speckit.critic.spec-reasoning` and `speckit.critic.plan-reasoning`, with OpenCode agents and LiteLLM aliases
+- `thorough-review` critiques `tasks.md` against its spec and plan
 
 ### Changed
 
-- The spec and plan critics moved from `examples/critic/` to `extensions/critic/`
+- The `after_implement` hook offers `/speckit.review.thorough` instead of `/speckit.review.run`
+
+### Removed
+
+- The `critic` extension, with its OpenCode agents and LiteLLM aliases. Use `/speckit.review.thorough`, with `REASONING` for the most capable tier, and run `specify extension remove critic` in projects that have it. Critiques no longer use clarify markers or block a gate
 
 ## [1.1.0] - 2026-12-02
 

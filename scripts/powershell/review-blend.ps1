@@ -30,7 +30,7 @@ function Assert-OneOf([string]$Name, [string]$Value, [string[]]$Allowed) {
 $Tiers = 'SIMPLE', 'MEDIUM', 'COMPLEX', 'REASONING'
 $Severities = 'Critical', 'Important', 'Suggestion'
 
-# Specs go to the critics; snapshots, evidence, lockfiles and generated files go to nobody.
+# Specs are critiqued as artifacts; snapshots, evidence, lockfiles and generated files go to nobody.
 $Excluded = @(
     '*.snap', '.specify/bridge-snapshots/*', '.specify/reviews/*', 'specs/*',
     '*.lock', '*.lockb', 'go.sum', '*/go.sum',

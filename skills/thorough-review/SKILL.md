@@ -1,7 +1,7 @@
 ---
 name: thorough-review
-description: Use when asked for a thorough, adversarial or multi-model review of code changes (a diff, a branch, named files) or of a written artifact (a spec, plan or design doc).
-argument-hint: "[SIMPLE|MEDIUM|COMPLEX|REASONING] [files, or the path of a spec, plan or design doc]"
+description: Use when asked for a thorough, adversarial or multi-model review of code changes (a diff, a branch, named files) or of a written artifact (a spec, plan, task list or design doc).
+argument-hint: "[SIMPLE|MEDIUM|COMPLEX|REASONING] [files, or the path of a spec, plan, task list or design doc]"
 ---
 
 # Thorough Review
@@ -19,7 +19,7 @@ You orchestrate. Never hand orchestration to another agent. You report; you neve
 
 ## 3. Pick the mode
 
-1. A path to, or a request about, a spec, plan or design document: follow `artifact.md`.
+1. A path to, or a request about, a spec, plan, task list or design document: follow `artifact.md`.
 2. Anything else: follow `code-review.md`.
 3. A tier word (`SIMPLE`, `MEDIUM`, `COMPLEX`, `REASONING`) in the arguments forces the tier.
 

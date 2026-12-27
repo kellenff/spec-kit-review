@@ -74,3 +74,14 @@ load "test_helper"
     grep -A1 'name: "speckit.review.test-rules"' "$m" | grep -q 'file: "commands/test-rules.md"'
     [ -f "$PROJECT_ROOT/commands/test-rules.md" ]
 }
+
+@test "specify, clarify, plan, tasks and implement each offer the thorough review as an optional hook" {
+    m="$PROJECT_ROOT/extension.yml"
+    for step in specify clarify plan tasks implement; do
+        grep -A2 "^  after_$step:\$" "$m" | grep -q 'command: "speckit.review.thorough"'
+        grep -A2 "^  after_$step:\$" "$m" | grep -q 'optional: true'
+    done
+    grep -A1 'name: "speckit.review.thorough"' "$m" | grep -q 'file: "commands/thorough.md"'
+    grep -qF '.specify/extensions/review/skills/thorough-review/SKILL.md' "$PROJECT_ROOT/commands/thorough.md"
+    [ -f "$PROJECT_ROOT/skills/thorough-review/SKILL.md" ]
+}
