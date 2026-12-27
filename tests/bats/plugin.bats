@@ -66,3 +66,11 @@ load "test_helper"
     grep -qF 'This is analysis only. Do NOT edit, create, or delete any files. Do NOT write code.' "$f"
     grep -qF -- '-critique.md' "$f"
 }
+
+@test "speckit.implement always loads the test rules through a declared command" {
+    m="$PROJECT_ROOT/extension.yml"
+    grep -A2 '^  before_implement:$' "$m" | grep -q 'command: "speckit.review.test-rules"'
+    grep -A2 '^  before_implement:$' "$m" | grep -q 'optional: false'
+    grep -A1 'name: "speckit.review.test-rules"' "$m" | grep -q 'file: "commands/test-rules.md"'
+    [ -f "$PROJECT_ROOT/commands/test-rules.md" ]
+}

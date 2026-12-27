@@ -14,6 +14,7 @@ Post-implementation code review with specialized agents for code quality, commen
 - **Error Handling Reviewer** (`/speckit.review.errors`): Silent failure detection, catch block analysis, error logging
 - **Type Design Analyzer** (`/speckit.review.types`): Encapsulation, invariant expression, usefulness, and enforcement
 - **Code Simplifier** (`/speckit.review.simplify`): Clarity analysis, unnecessary complexity, redundant abstractions
+- **Test Rules** (`/speckit.review.test-rules`): Loaded automatically by `/speckit.implement`; picks the kind of test each behavior needs and requires seeing it fail
 
 ## Installation
 
@@ -32,7 +33,7 @@ specify extension list
 # Should show:
 #  ✓ Review Extension (v1.1.0)
 #     Post-implementation comprehensive code review with specialized agents for code quality, comments, tests, error handling, type design, and simplification.
-#     Commands: 10 | Hooks: 1 | Status: Enabled
+#     Commands: 11 | Hooks: 2 | Status: Enabled
 ```
 
 ## Usage
@@ -94,6 +95,12 @@ Run any agent directly for focused, deep analysis:
 ```
 
 Each agent auto-detects changed files independently when invoked directly.
+
+## Test Rules During Implementation
+
+`/speckit.implement` runs `/speckit.review.test-rules` first, through a mandatory `before_implement` hook. The rules match each piece of work to a kind of test (parser, core, collaboration, provider contract, focused integration or end-to-end), say when to write it, and require every important test to be seen failing. They follow the testing guidance of functional cells, but do not need that plugin. The project constitution wins over any rule it conflicts with.
+
+To turn the rules off in a project, set `enabled: false` on the `speckit.review.test-rules` entry under `hooks.before_implement` in `.specify/extensions.yml`. Reinstalling the extension turns the hook back on.
 
 ## Tiered Adversarial Review
 

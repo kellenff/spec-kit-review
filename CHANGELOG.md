@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Command: `/speckit.review.test-rules`, run by `/speckit.implement` through a mandatory `before_implement` hook — which kind of test each behavior needs, when to write it, and seeing it fail
 - Claude plugin and skill: `thorough-review` — tiered review of code and written artifacts through Paseo profiles, harness subagents or the chat, with `/thorough-review:setup` to build the tier table
 - `models` map in `review-config.yml` to send a role to a different subagent; `review-blend log` records it with `--agent`
 - Command: `/speckit.review.tasks` — flags tasks marked done with no matching code

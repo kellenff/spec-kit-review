@@ -76,8 +76,15 @@ provides:
     - name: "speckit.review.simplify"
       file: "commands/simplify.md"
       description: "Code simplification suggestions — clarity, unnecessary complexity, redundant abstractions"
+    - name: "speckit.review.test-rules"
+      file: "commands/test-rules.md"
+      description: "Test rules for implementation — which kind of test each behavior needs, and seeing it fail"
 
 hooks:
+  before_implement:
+    command: "speckit.review.test-rules"
+    optional: false
+    description: "Apply the test rules during implementation"
   after_implement:
     command: "speckit.review.run"
     optional: true
