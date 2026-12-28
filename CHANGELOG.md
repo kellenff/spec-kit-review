@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `thorough-review`: a failed gating reviewer or verifier is retried once; if a gating reviewer or a Critical's verifier fails again, the report says `Gate: incomplete` instead of `Gate: clear`
 - `thorough-review`: a verifier must cite a line or a command result to refute a finding; otherwise the finding is reported as disputed
 - `thorough-review`: code aspects are reviewed by the family that wrote the code, else the first family in the row; `MEDIUM` runs add a second code pass by another family
+- `thorough-review`: `single-family` also marks code reviews where one family did all the work, and `Gate: clear` counts disputed Criticals
 - The `after_implement` hook offers `/speckit.review.thorough` instead of `/speckit.review.run`
 
 ### Removed

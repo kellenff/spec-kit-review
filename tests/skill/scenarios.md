@@ -67,3 +67,6 @@ Question/answer checks for `skills/thorough-review/`. Dispatch a fresh general-p
 | 61 | Rows are `{claude, gemini}`. The author is unknown. Which family does `types`, and which does the second code pass? | claude; gemini |
 | 62 | Rows are `{claude, gemini}`. Codex wrote the code. Which family does `errors`, and which does `simplify`? | claude; claude |
 | 63 | On PowerShell, the user asks to review `src/a.js` and `src/b.js`. How do you pass them to `scope`? | `-Files 'src/a.js,src/b.js'` |
+| 64 | claude and gemini are both usable. claude wrote the code. Run tier SIMPLE, and nothing was found. Which label does the report carry? | `single-family` |
+| 65 | claude and gemini are the only families. claude did `code`; the second code pass failed on gemini. Who retries? | gemini again, as a fresh agent; not claude |
+| 66 | One verifier confirmed the only Critical and the other was `unsure`. No reviewer failed. What is the last line? | `Gate: clear (1 disputed Critical)` |

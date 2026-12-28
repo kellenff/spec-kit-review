@@ -56,7 +56,7 @@ With nothing to report: the heading followed by `No findings.`
 1. Wait as `SKILL.md` section 6 says. Never poll.
 2. Read every findings file.
 3. A missing or malformed file means that reviewer failed. An advisory reviewer gets no retry.
-4. Retry a failed gating reviewer (`code`, `errors`, `tests`, `second-code-pass`) once, before merging: delete any malformed file, then give the same brief to a fresh agent. Use the next usable family of the row in key order, wrapping round; with no other family, the same one. On `in-chat`, redo the aspect yourself.
+4. Retry a failed gating reviewer (`code`, `errors`, `tests`, `second-code-pass`) once, before merging: delete any malformed file, then give the same brief to a fresh agent. Use the next usable family of the row in key order, wrapping round; for `code` and `second-code-pass`, leave out the family that has the other of the two. With no other family, the same one. On `in-chat`, redo the aspect yourself.
 5. A second failure is final: the gate cannot be clear. Name every failure in the report, retried or not.
 
 ## 6. Merge
@@ -126,13 +126,13 @@ Gate: clear
 - **Unverified**: findings with no verifier assigned, or with a verifier that failed twice, whatever the others said. Show the verdicts there are.
 - **Advisory**: Suggestions and advisory aspects.
 - **Tasks**: only when the tasks check ran.
-- `labels` lists `single-family`, `in-chat`, `same-family pair`, `below-author` and `author-unranked` where they apply.
+- `labels` lists `single-family`, `in-chat`, `same-family pair`, `below-author` and `author-unranked` where they apply. `single-family` also applies when one family produced every finding and verdict file, even if others were usable.
 - `author` gives each model with its family and row, and where you found it, or `unknown`.
 - `failed` names every reviewer and verifier that failed, with its family and the outcome of the retry, for example `errors (claude): retried on gemini, ok`.
 - Last line, the first that applies:
   1. `Gate: blocked by N confirmed Critical`. Only a confirmed Critical blocks.
   2. `Gate: incomplete (<what is missing>)`, for example `Gate: incomplete (errors reviewer failed twice)`: a gating reviewer in `agents`, or an added `second-code-pass`, has no valid findings file after its retry, or a Critical is Unverified. Never call this clear, even with no findings.
-  3. `Gate: clear`. Failed advisory reviewers, unverified Importants and successful retries do not change it.
+  3. `Gate: clear`. Failed advisory reviewers, unverified Importants and successful retries do not change it. With Criticals under Disputed, write `Gate: clear (N disputed Critical)`.
 
 ## Tasks check
 
