@@ -5,6 +5,32 @@ All notable changes to this extension will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Command: `/speckit.review.thorough` — the `thorough-review` skill on what the last Spec Kit step produced, offered as an optional hook after specify, clarify, plan, tasks and implement
+- Command: `/speckit.review.test-rules`, run by `/speckit.implement` through a mandatory `before_implement` hook — which kind of test each behavior needs, when to write it, and seeing it fail
+- Claude plugin and skill: `thorough-review` — tiered review of code and written artifacts through Paseo profiles, harness subagents or the chat, with `/thorough-review:setup` to build the tier table
+- `models` map in `review-config.yml` to send a role to a different subagent; `review-blend log` records it with `--agent`
+- Command: `/speckit.review.tasks` — flags tasks marked done with no matching code
+- Command: `/speckit.review.alignment` — flags unrequested changes, unilateral contract shifts, and weakened guardrails
+- `thorough-review` critiques `tasks.md` against its spec and plan
+
+### Changed
+
+- `thorough-review` takes the model that wrote the content into account: reviewers at least as strong as the author, other families for the second code pass, verifiers and critics, and authorship hidden from all of them
+- `thorough-review`: code reviews with Claude as an author add a gating non-author `alignment` reviewer across all tiers (including modified or deleted tooling files dropped from scope), and artifact critiques check explicit prompt alignment
+- `thorough-review`: a failed gating reviewer or verifier is retried once; if a gating reviewer or a Critical's verifier fails again, the report says `Gate: incomplete` instead of `Gate: clear`
+- `thorough-review`: a verifier must cite a line, a part of a trusted Task context, or a command result to refute a finding; otherwise the finding is reported as disputed
+- `thorough-review`: code aspects are reviewed by the family that wrote the code, else the first family in the row; `MEDIUM` runs add a second code pass by another family
+- `thorough-review`: `single-family` also marks code reviews where one family did all the work, and `Gate: clear` counts disputed Criticals
+- The `after_implement` hook offers `/speckit.review.thorough` instead of `/speckit.review.run`
+
+### Removed
+
+- The `critic` extension, with its OpenCode agents and LiteLLM aliases. Use `/speckit.review.thorough`, with `REASONING` for the most capable tier, and run `specify extension remove critic` in projects that have it. Critiques no longer use clarify markers or block a gate
+
 ## [1.1.0] - 2026-12-02
 
 ### Added

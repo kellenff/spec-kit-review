@@ -38,8 +38,7 @@ jobs:
           echo "✅ extension.yml has valid YAML syntax"
 
           # Deep manifest validation
-          for dir in . examples/critic; do
-          (cd "$dir" && python3 << 'PYEOF'
+          python3 << 'PYEOF'
           import yaml, sys, re, os
 
           with open('extension.yml') as f:
@@ -214,8 +213,6 @@ jobs:
           print(f"✅ All manifest validations passed")
           print(f"   Extension: {meta['name']} v{meta['version']}")
           PYEOF
-          )
-          done
 
       - name: Validate preset manifest
         run: |
@@ -232,6 +229,14 @@ jobs:
               assert os.path.isfile(t['file']), t['file']
           print('✅ preset.yml is valid')
           PYEOF
+
+      - name: Check pinned agents exist
+        run: |
+          for agent in $(sed -n 's/^agent: //p' examples/preset/commands/*.md); do
+            test -f "examples/opencode/agents/$agent.md" || { echo "❌ no agent file for $agent"; exit 1; }
+            model=$(sed -n 's|^model: litellm/||p' "examples/opencode/agents/$agent.md")
+            grep -Eq "model_name: $model( |$)" examples/litellm/config.yaml || { echo "❌ no LiteLLM alias $model"; exit 1; }
+          done
 
       - name: Validate command files
         run: |

@@ -59,6 +59,8 @@ Run a comprehensive pull request review using multiple specialized agents, each 
 
    Give each agent the changed files from step 4 as its explicit scope, so it does not need to detect them again (some agent setups deny it shell access).
 
+   If `models.<aspect>` is set in `.specify/extensions/review/review-config.yml`, run that aspect on the subagent it names, giving it the instructions in `.specify/extensions/review/commands/<aspect>.md`. If that subagent does not exist, say so in the summary; do not substitute another.
+
    **Sequential approach** (one at a time):
    - Easier to understand and act on
    - Each report is complete before next

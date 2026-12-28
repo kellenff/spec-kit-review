@@ -1,0 +1,14 @@
+{
+  "name": "thorough-review",
+  "version": "0.1.0",
+  "description": "Tiered adversarial review of code changes and written artifacts, with reviewers and verifiers drawn from different model families.",
+  "author": { "name": "kellenff" },
+  "repository": "https://github.com/kellenff/spec-kit-review",
+  "license": "MIT",
+  "commands": {
+    "setup": {
+      "source": "./skills/thorough-review/setup.md",
+      "description": "Build or update the thorough-review tier table from your Paseo profiles"
+    }
+  }
+}

@@ -15,3 +15,14 @@ agents:
   errors: true
   types: true
   simplify: true
+# ── Model Overrides ───────────────────────────────────────────────────
+# Send a role to a different subagent in this project. Each value is the
+# name of a subagent defined in your harness; that subagent picks the model.
+# Used by speckit.review.run, .blend and .verify. Unlisted roles keep their
+# default. Keep verifiers in a different model family from the finders.
+#
+# Roles: code, errors, tests, types, comments, simplify, second-code-pass,
+#        verify-a, verify-b, verify-c, verify-d, escalate, budget
+# models:
+#   code: my-code-reviewer
+#   verify-a: my-verifier

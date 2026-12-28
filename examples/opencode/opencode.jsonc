@@ -13,7 +13,6 @@
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": { "baseURL": "https://<your-gateway>/v1" },
       "models": {
-        "review-spec-critic": {}, "review-plan-critic": {},
         "review-code": {}, "review-errors": {}, "review-tests": {},
         "review-local-routed": {},
         "review-verify-a": {}, "review-verify-b": {},

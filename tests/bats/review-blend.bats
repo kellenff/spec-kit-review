@@ -134,3 +134,13 @@ blend() { "$SCRIPTS_DIR/review-blend.sh" "$@"; }
     assert_output --partial '"modules":2'
     assert_output --partial '"files":["src/a.js","src/b.js","cargo.sum"]'
 }
+
+@test "log records a replacement agent and rejects a bad name" {
+    run blend log --file v.jsonl --id abc --severity Critical --tier MEDIUM \
+        --arm review-verify-a --verdict refuted --reason x --agent my-verifier
+    [ "$status" -eq 0 ]
+    grep -q '"agent":"my-verifier"}' v.jsonl
+    run blend log --file v.jsonl --id abc --severity Critical --tier MEDIUM \
+        --arm review-verify-a --verdict refuted --reason x --agent 'a"b'
+    [ "$status" -eq 1 ]
+}

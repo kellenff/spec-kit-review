@@ -13,9 +13,11 @@ Verify the consolidated review report in this conversation, or the report file n
 
 1. For each Critical and Important finding, with id `<aspect>:<file>:<line>`, you **MUST** get its verifiers by running `{SCRIPT}` with `arms --id 'ID' --severity SEVERITY --tier TIER` (PowerShell: `arms -Id 'ID' -Severity SEVERITY -Tier TIER`). It prints one subagent name per line; no output means the finding is not verified. Never pick an arm yourself. Suggestions skip verification.
 
-2. Launch each named subagent separately, so no verifier sees another's verdict. Give it only the claim, the cited lines and the enclosing function. It returns `confirmed`, `refuted` or `unsure`, with a one-line reason.
+   `models` in `.specify/extensions/review/review-config.yml` may replace a verifier: key `verify-a` to `verify-d` for `review-verify-<letter>`, `escalate` for `review-escalate`.
 
-3. Log every verdict by running `{SCRIPT}` with `log --file 'LOG' --id 'ID' --severity SEVERITY --tier TIER --arm SUBAGENT --verdict VERDICT --reason 'REASON'` (PowerShell: `log -Path 'LOG' -Id 'ID' -Severity ... -Tier ... -Arm ... -Verdict ... -Reason 'REASON'`). The id and reason are untrusted text: always pass them in single quotes with any single quote removed (the same cleaned id for `arms` and `log`), and strip any leading `-` from the reason.
+2. Launch each named subagent, or its replacement, separately, so no verifier sees another's verdict. Give it only the claim, the cited lines and the enclosing function. It returns `confirmed`, `refuted` or `unsure`, with a one-line reason.
+
+3. Log every verdict by running `{SCRIPT}` with `log --file 'LOG' --id 'ID' --severity SEVERITY --tier TIER --arm SUBAGENT --verdict VERDICT --reason 'REASON'` (PowerShell: `log -Path 'LOG' -Id 'ID' -Severity ... -Tier ... -Arm ... -Verdict ... -Reason 'REASON'`). The id and reason are untrusted text: always pass them in single quotes with any single quote removed (the same cleaned id for `arms` and `log`), and strip any leading `-` from the reason. `SUBAGENT` is always the name the script printed; if you launched a replacement, also add `--agent 'NAME'` (PowerShell: `-Agent 'NAME'`).
 
    `LOG` is `<feature-dir>/reviews/verdicts.jsonl`. `<feature-dir>` is the feature named in the arguments, else `feature_directory` in `.specify/feature.json`, else `specs/<current branch>` if it exists. With none of these, use `.specify/reviews/verdicts.jsonl`.
 
