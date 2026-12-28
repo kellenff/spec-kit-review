@@ -42,6 +42,15 @@ Describe 'review-blend' {
         Test-Path v.jsonl | Should -BeFalse
     }
 
+    It 'records a replacement agent and rejects a bad name' {
+        Invoke-Blend log -Path v.jsonl -Id abc -Severity Critical -Tier MEDIUM -Arm review-verify-a -Verdict refuted -Reason x -Agent my-verifier
+        $LASTEXITCODE | Should -Be 0
+        (Get-Content v.jsonl | ConvertFrom-Json).agent | Should -Be 'my-verifier'
+        Invoke-Blend log -Path v.jsonl -Id abc -Severity Critical -Tier MEDIUM -Arm review-verify-a -Verdict refuted -Reason x -Agent 'a;b'
+        $LASTEXITCODE | Should -Be 1
+        @(Get-Content v.jsonl).Count | Should -Be 1
+    }
+
     It 'measures the diff in a repo with no commits' {
         git init --quiet fresh
         Set-Location fresh
