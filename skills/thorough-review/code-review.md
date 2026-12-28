@@ -5,11 +5,11 @@ Follow `SKILL.md` for the role, tier table, row resolution, rung and results fol
 ## 1. Scope
 
 1. Run `scripts/bash/review-blend.sh scope` (PowerShell: `scripts/powershell/review-blend.ps1 scope`) from the repository root of the project under review.
-2. Add `--tier T` (`-Tier T`) when the user forced a tier, and `-- FILE...` when they named files.
+2. Add `--tier T` (`-Tier T`) when the user forced a tier, and `-- FILE...` (`-Files 'a,b'`, one comma-separated value) when they named files.
 3. It prints `{"base","tier","tokens","modules","agents","files"}`.
 4. Exit code 2 means nothing to review: say so and stop. Create no run folder.
 5. **Do not review agent tooling unless the user explicitly asked for it.** Tooling is everything under `.specify/`, `.claude/` and `.opencode/`. Explicitly asked means the user named those files or folders, or said to include tooling. A large diff, or tooling being part of the branch, is not a request.
-6. If `files` holds tooling the user did not ask for, run `scope` again with `-- FILE...` listing only the other files, and use that output. Say how many tooling files you left out. If no files remain, say there is nothing to review and stop.
+6. If `files` holds tooling the user did not ask for, run `scope` again with `-- FILE...` (`-Files 'a,b'`) listing only the other files, and use that output. Say how many tooling files you left out. If no files remain, say there is nothing to review and stop.
 7. Apart from that filter, never compute the file list yourself. Never compute the tier.
 8. After `scope` succeeds, create the run folder `<results folder>/<UTC YYYYMMDD-HHMMSS>/`, with the timestamp taken from `date -u +%Y%m%d-%H%M%S`, never made up. Create `findings/` and `verdicts/` inside it.
 

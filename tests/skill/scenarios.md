@@ -66,3 +66,4 @@ Question/answer checks for `skills/thorough-review/`. Dispatch a fresh general-p
 | 60 | Rows are `{claude, gemini, deepseek}`. A gemini model wrote the code. Run tier MEDIUM, all families usable. Which family does `code`, which does `comments`, and which does the second code pass? | gemini; gemini; claude |
 | 61 | Rows are `{claude, gemini}`. The author is unknown. Which family does `types`, and which does the second code pass? | claude; gemini |
 | 62 | Rows are `{claude, gemini}`. Codex wrote the code. Which family does `errors`, and which does `simplify`? | claude; claude |
+| 63 | On PowerShell, the user asks to review `src/a.js` and `src/b.js`. How do you pass them to `scope`? | `-Files 'src/a.js,src/b.js'` |

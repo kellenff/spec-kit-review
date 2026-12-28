@@ -14,7 +14,7 @@ You orchestrate. Never hand orchestration to another agent. You report; you neve
 
 - The repository root is two folders above this file.
 - Aspect prompts: `commands/<aspect>.md` in the repository root.
-- Scripts: `scripts/bash/review-blend.sh` and `scripts/powershell/review-blend.ps1` in the repository root. The PowerShell flags are `-Tier`, `-Id`, `-Severity`.
+- Scripts: `scripts/bash/review-blend.sh` and `scripts/powershell/review-blend.ps1` in the repository root. The PowerShell flags are `-Tier`, `-Files`, `-Id`, `-Severity`.
 - Beside this file: `code-review.md`, `artifact.md`, `author.md`, `setup.md`, `tiers.yml`.
 
 ## 3. Pick the mode
