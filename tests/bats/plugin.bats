@@ -29,17 +29,31 @@ load "test_helper"
 
 @test "the spec-kit files the skill reads still exist" {
     for f in commands/code.md commands/errors.md commands/tests.md commands/types.md \
-             commands/comments.md commands/simplify.md commands/tasks.md \
+             commands/comments.md commands/simplify.md commands/tasks.md commands/alignment.md \
              scripts/bash/review-blend.sh scripts/powershell/review-blend.ps1; do
         [ -f "$PROJECT_ROOT/$f" ]
     done
+}
+
+@test "alignment command is declared in extension.yml, has frontmatter, and hides authorship" {
+    f="$PROJECT_ROOT/commands/alignment.md"
+    [ -f "$f" ]
+    head -1 "$f" | grep -q '^---$'
+    grep -q '^description:' "$f"
+    for sev in Critical Important Suggestion; do
+        grep -qF -- "$sev" "$f"
+    done
+    run grep -iE '\b(claude|opus|sonnet|haiku|fable|anthropic)\b' "$f"
+    assert_failure
+    grep -A1 'name: "speckit.review.alignment"' "$PROJECT_ROOT/extension.yml" \
+        | grep -q 'file: "commands/alignment.md"'
 }
 
 @test "skill is named thorough-review, links its files and carries the labels" {
     s="$PROJECT_ROOT/skills/thorough-review"
     grep -q '^name: thorough-review$' "$s/SKILL.md"
     for word in code-review.md artifact.md author.md setup.md tiers.yml single-family in-chat \
-                '~/.config/thorough-review/tiers.yml' '.thorough-review/tiers.yml'; do
+                alignment 'Task context' '~/.config/thorough-review/tiers.yml' '.thorough-review/tiers.yml'; do
         grep -qF -- "$word" "$s/SKILL.md"
     done
 }
@@ -56,6 +70,7 @@ load "test_helper"
     f="$PROJECT_ROOT/skills/thorough-review/code-review.md"
     for word in '# Findings:' 'No findings.' '# Verdict' 'review-escalate' 'same-family pair' \
                 'below-author' '- author:' 'Confirmed' 'Disputed' 'Refuted' 'Unverified' 'Advisory' \
+                'alignment' 'Task context' '--no-renames --diff-filter=MD' 'trusted Task context' \
                 'Gate: clear' 'Gate: blocked by' 'Gate: incomplete'; do
         grep -qF -- "$word" "$f"
     done
@@ -65,6 +80,8 @@ load "test_helper"
     f="$PROJECT_ROOT/skills/thorough-review/artifact.md"
     grep -qF 'This is analysis only. Do NOT edit, create, or delete any files. Do NOT write code.' "$f"
     grep -qF -- '-critique.md' "$f"
+    grep -qF 'Prompt alignment' "$f"
+    grep -qF 'Task context' "$f"
 }
 
 @test "speckit.implement always loads the test rules through a declared command" {

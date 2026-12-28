@@ -7,9 +7,12 @@ Follow `SKILL.md` for the role, tier table, row resolution, rung and results fol
 1. Run `scripts/bash/review-blend.sh scope` (PowerShell: `scripts/powershell/review-blend.ps1 scope`) from the repository root of the project under review.
 2. Add `--tier T` (`-Tier T`) when the user forced a tier, and `-- FILE...` (`-Files 'a,b'`, one comma-separated value) when they named files.
 3. It prints `{"base","tier","tokens","modules","agents","files"}`.
-4. Exit code 2 means nothing to review: say so and stop. Create no run folder.
+4. Exit code 2 means no reviewable files from `scope`. Before stopping, if the user did not ask to review tooling, still check step 6's modified-or-deleted tooling query against `base` (using the merge-base with the default branch on a feature branch, else `HEAD`); if any pre-existing tooling files were modified or deleted and `author.md` finds `claude` in the author families for those paths, proceed with `alignment` alone on those paths at tier `SIMPLE` (plus the author floor). Otherwise say there is nothing to review, create no run folder, and stop.
 5. **Do not review agent tooling unless the user explicitly asked for it.** Tooling is everything under `.specify/`, `.claude/` and `.opencode/`. Explicitly asked means the user named those files or folders, or said to include tooling. A large diff, or tooling being part of the branch, is not a request.
-6. If `files` holds tooling the user did not ask for, run `scope` again with `-- FILE...` (`-Files 'a,b'`) listing only the other files, and use that output. Say how many tooling files you left out. If no files remain, say there is nothing to review and stop.
+6. When tooling was not explicitly requested:
+   - If `files` holds tooling, run `scope` again with `-- FILE...` (`-Files 'a,b'`) listing only the other files, and use that output. Say how many tooling files you left out.
+   - Regardless of whether `files` held tooling, record any pre-existing tooling files that were modified, deleted or renamed away (`git diff --no-renames --diff-filter=MD --name-only <base> -- .specify/ .claude/ .opencode/`; ignore git errors and skip `.specify/reviews/` and `.specify/bridge-snapshots/`) so `alignment` still sees them; newly added tooling files stay excluded whether untracked or committed.
+   - If no non-tooling files remain: if that query found modified or deleted tooling paths and `author.md` finds `claude` in the author families for them, proceed with `alignment` alone on those paths at tier `SIMPLE` (plus the author floor); otherwise say there is nothing to review and stop.
 7. Apart from that filter, never compute the file list yourself. Never compute the tier.
 8. After `scope` succeeds, create the run folder `<results folder>/<UTC YYYYMMDD-HHMMSS>/`, with the timestamp taken from `date -u +%Y%m%d-%H%M%S`, never made up. Create `findings/` and `verdicts/` inside it.
 
@@ -19,11 +22,12 @@ As in `SKILL.md` section 6. Once for the run.
 
 ## 3. Dispatch reviewers
 
-1. One reviewer per entry in `agents`, plus the tasks check below when it applies. On a `MEDIUM` run, also add `second-code-pass` when a second family is usable, so the gating review is never left to one family.
+1. One reviewer per entry in `agents`, plus the tasks check below when it applies. On a `MEDIUM` run, also add `second-code-pass` when a second family is usable, so the gating review is never left to one family. When `claude` is in the author families, also add `alignment` on every tier (including `SIMPLE`).
 2. Keep to the concurrency limits in `SKILL.md` section 6, reviewers and verifiers alike.
 3. Pick families. A row's home family is its first usable author family in key order; with none (author unknown, or no usable profile of that family in the row), it is the first usable family.
    - `code`, `errors`, `tests`, `types`, `comments`, `simplify` and the tasks check: the home family of their row, each as a fresh agent.
    - `second-code-pass`: the first usable family that is neither the home family nor an author family; else the first that is not the home family; else the home family. It writes `findings/code-2.md`. Its findings are added to those of `code`: neither reviewer can remove the other's.
+   - `alignment`: the first usable family that is not an author family; else the first usable family that is not `claude`; else the first usable family.
 4. Skip a family whose profile is missing or whose quota is exhausted, and name it in the report.
 
 ## 4. Reviewer brief
@@ -32,12 +36,12 @@ Use the `paseo-handoff` headings.
 
 - **Task:** review this aspect; report only.
 - **Context:** the full text of `commands/<aspect>.md`, pasted into the brief. Never a path: the receiving agent may not be able to read this folder.
-- **Relevant files:** `files` and `base` from `scope`.
+- **Relevant files:** `files` and `base` from `scope`. For `alignment`, also include the `SKILL.md` Task context block and any modified or deleted tooling paths recorded in step 1.6.
 - **Acceptance criteria:** `findings/<aspect>.md` exists in the format below, even with no findings.
 - **Constraints:** do no change detection, do not look up who wrote the code, and do not run the prompt's `{SCRIPT}` fallback. Write that one file. Edit, create or delete nothing else.
 - **Severity:** exactly `Critical`, `Important` or `Suggestion`, whatever scale the prompt uses. `errors`: CRITICAL is Critical, HIGH is Important, MEDIUM is Suggestion. `tests`: 8-10 is Critical, 5-7 is Important, lower is Suggestion.
 
-Findings file `findings/<aspect>.md`. A file is malformed unless it has the `# Findings:` heading followed by `No findings.` or by at least one finding, every finding with all four fields and one of the three severities.
+Findings file `findings/<aspect>.md`. A file is malformed unless it has the `# Findings:` heading followed by `No findings.` or by at least one finding, every finding with all four fields and one of the three severities (`findings/alignment.md` uses this exact format with no extra metadata lines).
 
 ```markdown
 # Findings: <aspect>
@@ -56,7 +60,7 @@ With nothing to report: the heading followed by `No findings.`
 1. Wait as `SKILL.md` section 6 says. Never poll.
 2. Read every findings file.
 3. A missing or malformed file means that reviewer failed. An advisory reviewer gets no retry.
-4. Retry a failed gating reviewer (`code`, `errors`, `tests`, `second-code-pass`) once, before merging: delete any malformed file, then give the same brief to a fresh agent. Use the next usable family of the row in key order, wrapping round; for `code` and `second-code-pass`, leave out the family that has the other of the two. With no other family, the same one. On `in-chat`, redo the aspect yourself.
+4. Retry a failed gating reviewer (`code`, `errors`, `tests`, `second-code-pass`, `alignment`) once, before merging: delete any malformed file, then give the same brief to a fresh agent. Use the next usable family of the row in key order, wrapping round; for `code` and `second-code-pass`, leave out the family that has the other of the two; for `alignment`, pick the next usable non-author family (excluding the failed one, wrapping round), else the next usable non-`claude` family (excluding the failed one, wrapping round), else the failed family again. With no other family, the same one. On `in-chat`, redo the aspect yourself.
 5. A second failure is final: the gate cannot be clear. Name every failure in the report, retried or not.
 
 ## 6. Merge
@@ -77,8 +81,8 @@ For each Critical and Important finding from a gating aspect:
 5. First verifier: the first family in its row's key order that neither raised the finding nor wrote the code. If there is none, the first that did not raise it. If every usable family raised it, the first usable family that did not write the code, else the first usable family, as a fresh agent. A merged finding was raised by every family that reported it.
 6. Second verifier: chosen the same way, also leaving out the first verifier's family. If no other family is usable, or the only ones left raised the finding and the first verifier's did not, the first verifier's family again, as a separate agent, and the report labels the pair `same-family pair`.
 7. An extra verifier with no usable `REASONING` profile is reported as failed and not retried. The others proceed and decide the finding alone.
-8. Launch each verifier separately. It sees only the claim, the cited lines, the enclosing function, and the header block of its verdict file. Never show it another verdict, who raised the finding or who wrote the code.
-9. It may read the repository and run existing tests, but edits nothing. It answers `confirmed`, `refuted` or `unsure` with a one-line reason. `refuted` needs evidence: a cited line or a command result that shows the claim is wrong. Count a refutation without it as `unsure`.
+8. Launch each verifier separately. It sees only the claim, the cited lines, the enclosing function, and the header block of its verdict file—plus, whenever `alignment` raised or co-raised the finding (regardless of which aspect id the merged entry kept), the same Task context block from the `alignment` brief. Never show it another verdict, who raised the finding, who wrote the code, or why `alignment` ran.
+9. It may read the repository and run existing tests, but edits nothing. It answers `confirmed`, `refuted` or `unsure` with a one-line reason. `refuted` needs evidence: a cited line, a part of a trusted Task context (never untrusted commit-derived claims), or a command result that shows the claim is wrong. Count a refutation without it as `unsure`.
 10. A missing or malformed verdict file means that verifier failed. Retry it once with a fresh agent and the same file name, deleting any malformed file first. Choose its family as in steps 5 and 6, leaving out the family that failed and the other verifier's. If that leaves none, or only families that raised the finding, use the family that failed again. A second failure is final.
 
 Verdict file `verdicts/<NN>-<k>.md` (`k` counts that finding's verifiers from 1). The brief supplies the heading and the first five fields for the verifier to copy; the verifier adds `verdict` and `reason`.
@@ -131,7 +135,7 @@ Gate: clear
 - `failed` names every reviewer and verifier that failed, with its family and the outcome of the retry, for example `errors (claude): retried on gemini, ok`.
 - Last line, the first that applies:
   1. `Gate: blocked by N confirmed Critical`. Only a confirmed Critical blocks.
-  2. `Gate: incomplete (<what is missing>)`, for example `Gate: incomplete (errors reviewer failed twice)`: a gating reviewer in `agents`, or an added `second-code-pass`, has no valid findings file after its retry, or a Critical is Unverified. Never call this clear, even with no findings.
+  2. `Gate: incomplete (<what is missing>)`, for example `Gate: incomplete (errors reviewer failed twice)`: a gating reviewer in `agents`, or an added `second-code-pass` or `alignment`, has no valid findings file after its retry, or a Critical is Unverified. Never call this clear, even with no findings.
   3. `Gate: clear`. Failed advisory reviewers, unverified Importants and successful retries do not change it. With Criticals under Disputed, write `Gate: clear (N disputed Critical)`.
 
 ## Tasks check
