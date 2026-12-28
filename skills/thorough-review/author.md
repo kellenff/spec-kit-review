@@ -22,6 +22,7 @@ Sources 2 and 3 can both apply, for example committed work plus edits from this 
 
 - **Strength floor:** gating reviewers, verifiers and critics use the author row when it is higher than the row they would get. It never raises a row above `COMPLEX`. If that leaves gating reviewers, verifiers or critics below the author row, label the run `below-author`.
 - **The floor changes rows only.** The run tier, the list of reviewers, the number of verifiers and the advisory rows stay as they are.
+- **Aspect reviewers:** code aspects run on the author family where the row has it.
 - **Second opinion:** the second code pass, verifiers and critics prefer families that did not write the content. `code-review.md` and `artifact.md` say how.
 - **`in-chat`:** no floor. A verdict's family `self` counts as your own family.
 - **Author unknown:** no floor and no author family. A single critic then avoids your own family, as `artifact.md` says. Say `author: unknown` in the report.

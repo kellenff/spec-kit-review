@@ -36,7 +36,7 @@ Question/answer checks for `skills/thorough-review/`. Dispatch a fresh general-p
 | 30 | A qwen reviewer is running and the next reviewer in line is also qwen. What happens? | It waits for the running one to finish; other families carry on; it is not moved to another family |
 | 31 | You dispatch reviewers from a shell script with `xargs -P 3`. Two are qwen. Is that enough? | No; the qwen reviewers need their own queue that runs one at a time |
 | 32 | `specs/001-x/tasks.md` is reviewed. What kind is it, what else does the critic read, and where is the result written? | A task list; its spec, its plan and the project guidelines; `specs/001-x/reviews/tasks-critique.md` |
-| 33 | Rows are `{claude, gemini, deepseek, qwen}` in that order. Opus wrote the code and is the claude profile in `COMPLEX`. Run tier MEDIUM, all families usable. Who does each review, and from which row? | claude: `code`, `errors`, `tests`; gemini: second code pass, all from `COMPLEX`; gemini `types`, deepseek `comments`, qwen `simplify`, gemini tasks check, from `SIMPLE` |
+| 33 | Rows are `{claude, gemini, deepseek, qwen}` in that order. Opus wrote the code and is the claude profile in `COMPLEX`. Run tier MEDIUM, all families usable. Who does each review, and from which row? | claude: `code`, `errors`, `tests` from `COMPLEX`, and `types`, `comments`, `simplify`, tasks check from `SIMPLE`; gemini: second code pass from `COMPLEX` |
 | 34 | Same run. gemini raised an Important and one verifier is needed. Which family, and why not claude? | deepseek; claude wrote the code |
 | 35 | Families claude and gemini only; claude wrote the code; gemini raised an Important; the one verifier refuted it. Where does it go? | Disputed: only claude could verify, and a refutation from the author family alone does not count |
 | 36 | Fable wrote the code and is only in the `REASONING` row. No tier is forced. Which row do gating reviewers use, and what label? | `COMPLEX`; `below-author` |
@@ -63,3 +63,6 @@ Question/answer checks for `skills/thorough-review/`. Dispatch a fresh general-p
 | 57 | The `tests` reviewer rates a gap 9 out of 10. Which severity does it write? | `Critical` |
 | 58 | `code` reports a problem as Important; `second-code-pass` reports the same one as Critical. Which severity does the merged finding have? | `Critical` |
 | 59 | claude and gemini are the only families. claude raised a Critical and gemini's first verdict file is missing. Who retries? | gemini again, as a fresh agent; not claude |
+| 60 | Rows are `{claude, gemini, deepseek}`. A gemini model wrote the code. Run tier MEDIUM, all families usable. Which family does `code`, which does `comments`, and which does the second code pass? | gemini; gemini; claude |
+| 61 | Rows are `{claude, gemini}`. The author is unknown. Which family does `types`, and which does the second code pass? | claude; gemini |
+| 62 | Rows are `{claude, gemini}`. Codex wrote the code. Which family does `errors`, and which does `simplify`? | claude; claude |

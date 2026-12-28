@@ -21,10 +21,9 @@ As in `SKILL.md` section 6. Once for the run.
 
 1. One reviewer per entry in `agents`, plus the tasks check below when it applies. On a `MEDIUM` run, also add `second-code-pass` when a second family is usable, so the gating review is never left to one family.
 2. Keep to the concurrency limits in `SKILL.md` section 6, reviewers and verifiers alike.
-3. Pick families, using the key order of each row:
-   - `code`, `errors` and `tests`: the lead family, which is the first usable one. A fresh agent of the family that wrote the code is fine here.
-   - `second-code-pass`: the first usable family that is neither the lead nor an author family; else the first that is not the lead; else the lead. It writes `findings/code-2.md`. Its findings are added to the lead's: neither reviewer can remove the other's.
-   - `types`, `comments`, `simplify` and the tasks check, in that order: the usable families of their row other than that lead, in turn, wrapping round and skipping aspects that do not run. With no other family, the lead.
+3. Pick families. A row's home family is its first usable author family in key order; with none (author unknown, or no usable profile of that family in the row), it is the first usable family.
+   - `code`, `errors`, `tests`, `types`, `comments`, `simplify` and the tasks check: the home family of their row, each as a fresh agent.
+   - `second-code-pass`: the first usable family that is neither the home family nor an author family; else the first that is not the home family; else the home family. It writes `findings/code-2.md`. Its findings are added to those of `code`: neither reviewer can remove the other's.
 4. Skip a family whose profile is missing or whose quota is exhausted, and name it in the report.
 
 ## 4. Reviewer brief
