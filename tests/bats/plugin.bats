@@ -20,10 +20,9 @@ load "test_helper"
     assert_equal "$entry" "thorough-review ./"
 }
 
-@test "shipped tier table has empty tiers, the offsets and the fallback models" {
+@test "shipped tier table has empty tiers, the family cap and the fallback models" {
     t="$PROJECT_ROOT/skills/thorough-review/tiers.yml"
     grep -Eq '^tiers: \{\}$' "$t"
-    grep -Eq '^offsets: \{advisory: -1, critical-verifier: \+1\}$' "$t"
     grep -Eq '^max-parallel: \{qwen: 1\}$' "$t"
     grep -Eq '^subagents: \{SIMPLE: haiku, MEDIUM: sonnet, COMPLEX: opus, REASONING: fable\}$' "$t"
 }

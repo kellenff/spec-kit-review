@@ -7,4 +7,4 @@ Build or update the thorough-review tier table.
 5. Propose `SIMPLE`, `MEDIUM` and `COMPLEX` rows from each profile's notes and model. A profile may sit in more than one row. Key order in a row is preference order.
 6. Propose `REASONING` empty unless the user names profiles for it. Say that row is used only when they force `REASONING`.
 7. Name each of `claude`, `gemini`, `qwen` that has no profile. Say a profile must be created in Paseo. Never create one.
-8. Show the whole proposed file and how it differs from the existing target. Write only after an explicit yes: to `~/.config/thorough-review/tiers.yml` by default, to `.thorough-review/tiers.yml` when the user asks for the project file. Write only `tiers`, plus `offsets`, `max-parallel` or `subagents` if the user changed them.
+8. Show the whole proposed file and how it differs from the existing target. Write only after an explicit yes: to `~/.config/thorough-review/tiers.yml` by default, to `.thorough-review/tiers.yml` when the user asks for the project file. Write only `tiers`, plus `max-parallel` or `subagents` if the user changed them.

@@ -6,7 +6,6 @@
 # are Paseo profile names. Example:
 #   MEDIUM: {claude: Sonnet 5.5, gemini: Gemini 4 Neon}
 tiers: {}
-offsets: {advisory: -1, critical-verifier: +1}
 # Most agents of one family running at the same time.
 max-parallel: {qwen: 1}
 subagents: {SIMPLE: haiku, MEDIUM: sonnet, COMPLEX: opus, REASONING: fable}
