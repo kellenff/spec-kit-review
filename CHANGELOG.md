@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-29
+
 ### Fixed
 
 - `thorough-review`: a `SIMPLE` run on code by an author other than Claude adds a second code pass by another family when one is usable, so the author's family no longer reviews alone
