@@ -22,7 +22,7 @@ Post-implementation code review with specialized agents for code quality, commen
 
 ```bash
 # From this repository (the community catalog installs the upstream extension, not this fork)
-specify extension add review --from https://github.com/kellenff/spec-kit-review/archive/refs/tags/v1.2.1.zip
+specify extension add review --from https://github.com/kellenff/spec-kit-review/archive/refs/tags/v1.2.2.zip
 
 # Local development
 specify extension add --dev /path/to/spec-kit-review
@@ -33,7 +33,7 @@ Verify installation:
 ```bash
 specify extension list
 # Should show:
-#  ✓ Review Extension (v1.2.1)
+#  ✓ Review Extension (v1.2.2)
 #     Post-implementation comprehensive code review with specialized agents for code quality, comments, tests, error handling, type design, and simplification.
 #     Commands: 13 | Hooks: 6 | Status: Enabled
 ```
@@ -162,7 +162,7 @@ Your table lives in `~/.config/thorough-review/tiers.yml`; `.thorough-review/tie
 
 Code aspects are reviewed by the family that wrote the code; when that is unknown or not in the row, by the first family in the row, so put the one you trust most first. The skill works out which model wrote the content, from `author=<model>`, the conversation or `Co-Authored-By` trailers. Reviewers are then at least as strong as the author where the tier table allows, other families are preferred for the second code pass, verification and critiques, and no reviewer is told who the author is. When Claude is an author family, code reviews also add a gating non-author `alignment` check across all tiers (including modified or deleted tooling files dropped from scope), and all artifact critiques check explicit prompt alignment.
 
-Reports carry labels: `below-author` (the author model is stronger than the reviewers the tier allowed), `author-unranked` (the author model is not in your tier table, so it was treated as `COMPLEX`), `single-family` (one model family did all the work, as on a small change with nothing to verify), `in-chat` (no Paseo or subagents, so verdicts are self-checks), `same-family pair` (two verifiers of one finding came from the same family).
+Reports carry labels: `below-author` (the author model is stronger than the reviewers the tier allowed), `author-unranked` (the author model is not in your tier table, so it was treated as `COMPLEX`), `single-family` (one model family did all the work), `in-chat` (no Paseo or subagents, so verdicts are self-checks), `same-family pair` (two verifiers of one finding came from the same family).
 
 A code review ends with a gate line: `clear` (with a count of disputed Criticals, which do not block but need your decision), `blocked by N confirmed Critical`, or `incomplete` when a gating reviewer (`code`, `errors`, `tests`, second code pass, or `alignment`) or a Critical's verifier failed, was retried once on another family where possible, and failed again. Rerun an `incomplete` review; it is not a pass.
 
@@ -274,4 +274,4 @@ MIT License — see [LICENSE](LICENSE) file
 
 See [CHANGELOG.md](CHANGELOG.md) for version history.
 
-Extension Version: 1.2.1 · Spec Kit: >=0.1.0
+Extension Version: 1.2.2 · Spec Kit: >=0.1.0

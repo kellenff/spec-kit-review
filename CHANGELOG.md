@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-29
+
+### Changed
+
+- `thorough-review` plugin version is now 0.2.0, so installed copies pick up the changes made since 0.1.0
+
+### Fixed
+
+- Scenario 64 and the README no longer say a `SIMPLE` run on code by an author other than Claude is `single-family` when another family is usable
+
 ## [1.2.1] - 2026-12-29
 
 ### Fixed
