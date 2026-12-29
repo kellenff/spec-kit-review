@@ -1,6 +1,6 @@
 # Code review Extension for Spec Kit
 
-Post-implementation code review with specialized agents for code quality, comments, tests, error handling, type design, and simplification. Orchestrates 6 focused review agents into a single consolidated report with severity-based grouping and actionable remediation guidance.
+Post-implementation code review with specialized agents for code quality, comments, tests, error handling, type design, and simplification. Orchestrates 6 focused review agents into a single consolidated report with severity-based grouping and actionable remediation guidance. It also offers a thorough review of the spec, plan and tasks as you write them, and gives `/speckit.implement` rules for choosing tests.
 
 ## Features
 
@@ -22,7 +22,7 @@ Post-implementation code review with specialized agents for code quality, commen
 
 ```bash
 # From this repository (the community catalog installs the upstream extension, not this fork)
-specify extension add review --from https://github.com/kellenff/spec-kit-review/archive/refs/tags/v1.1.0.zip
+specify extension add review --from https://github.com/kellenff/spec-kit-review/archive/refs/tags/v1.2.0.zip
 
 # Local development
 specify extension add --dev /path/to/spec-kit-review
@@ -33,7 +33,7 @@ Verify installation:
 ```bash
 specify extension list
 # Should show:
-#  ✓ Review Extension (v1.1.0)
+#  ✓ Review Extension (v1.2.0)
 #     Post-implementation comprehensive code review with specialized agents for code quality, comments, tests, error handling, type design, and simplification.
 #     Commands: 13 | Hooks: 6 | Status: Enabled
 ```
@@ -274,4 +274,4 @@ MIT License — see [LICENSE](LICENSE) file
 
 See [CHANGELOG.md](CHANGELOG.md) for version history.
 
-Extension Version: 1.1.0 · Spec Kit: >=0.1.0
+Extension Version: 1.2.0 · Spec Kit: >=0.1.0
