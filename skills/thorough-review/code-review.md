@@ -22,7 +22,7 @@ As in `SKILL.md` section 6. Once for the run.
 
 ## 3. Dispatch reviewers
 
-1. One reviewer per entry in `agents`, plus the tasks check below when it applies. On a `MEDIUM` run, also add `second-code-pass` when a second family is usable, so the gating review is never left to one family. When `claude` is in the author families, also add `alignment` on every tier (including `SIMPLE`).
+1. One reviewer per entry in `agents`, plus the tasks check below when it applies. When `claude` is in the author families, also add `alignment` on every tier (including `SIMPLE`). When a second family is usable, also add `second-code-pass` on a `MEDIUM` run, and on a `SIMPLE` run whose home family (3 below) is an author family and that gets no `alignment`, so the gating review is never left to the author family alone.
 2. Keep to the concurrency limits in `SKILL.md` section 6, reviewers and verifiers alike.
 3. Pick families. A row's home family is its first usable author family in key order; with none (author unknown, or no usable profile of that family in the row), it is the first usable family.
    - `code`, `errors`, `tests`, `types`, `comments`, `simplify` and the tasks check: the home family of their row, each as a fresh agent.
