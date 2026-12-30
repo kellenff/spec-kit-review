@@ -43,7 +43,7 @@ You orchestrate. Never hand orchestration to another agent. You report; you neve
 - Rows never go below `SIMPLE` or above `COMPLEX`.
 - A run forced to `REASONING` resolves every line as a `COMPLEX` run does, except the last.
 - Then apply the strength floor in `author.md`: a stronger author raises the gating, verifier and critic rows.
-- This table is for code. Artifacts use the rows in `artifact.md`, where a forced `REASONING` committee does use the `REASONING` row.
+- This table is for code. Artifacts use the rows in `artifact.md`, where a forced `REASONING` critique does use the `REASONING` row.
 - A row is a map of family to Paseo profile name. Key order is preference order.
 
 ## 6. Pick the rung
@@ -66,7 +66,7 @@ Once per run. Name it in the report.
 Concurrency:
 
 - At most three agents running at once.
-- `max-parallel` in the tier table caps a family further. At its cap, that family's next reviewer, verifier or committee member waits for the running one to finish; other families carry on.
+- `max-parallel` in the tier table caps a family further. At its cap, that family's next reviewer or verifier waits for the running one to finish; other families carry on.
 - A wait is not a failure: never move the work to another family to avoid it.
 - A dispatch script must hold the same limits: give each capped family its own queue.
 

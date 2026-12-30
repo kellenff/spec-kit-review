@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-29
+
+### Changed
+
+- `thorough-review` plugin version is now 0.3.0
+- `thorough-review` artifact critiques always use one critic. Large or forced-tier artifacts get a stronger row (`COMPLEX`, or `REASONING` when forced) instead of a two-member committee, and critique files no longer carry `mode` or `## Divergence`
+
 ## [1.2.2] - 2026-12-29
 
 ### Changed

@@ -18,8 +18,8 @@ An artifact under `specs/<name>/` makes that folder the feature folder. The crit
 
 ## 4. Rows
 
-- Single critic: `MEDIUM`.
-- Committee: `COMPLEX`, or `REASONING` when the user forced `REASONING`. If that row has no usable profile, use `COMPLEX` and say so in the critique.
+- Simple: `MEDIUM`.
+- Complex: `COMPLEX`, or `REASONING` when the user forced `REASONING`. If that row has no usable profile, use `COMPLEX` and say so in the critique.
 - Then the strength floor in `author.md`.
 
 ## 5. What a critic looks for
@@ -34,44 +34,32 @@ Tag each finding Critical, Important or Suggestion and cite the section it conce
 
 The critic also reads the project guidelines (`.specify/memory/constitution.md`, `CLAUDE.md` or equivalent) and, for a plan, its spec; for a task list, its spec and plan. If one of those is missing, the critique says so.
 
-## 6. Single critic
+## 6. Critic
 
 1. Pick the first family in the row's key order that is not an author family. With the author unknown, avoid the orchestrator's own family instead. If there is none, use the first usable family and label the run `single-family`.
 2. Brief it with the `paseo-handoff` headings: what to look for by kind (including Prompt alignment), the artifact path, the `SKILL.md` Task context block (using the commit fallback only when neither a conversation request nor an upstream `spec.md` or `plan.md` exists), the guidelines to read, the one file to write, and that the artifact is never edited. The file to write is `<artifact file name without extension>-critique.new.md` in the results folder. Give the format without the `author` line, and tell the critic to read nothing else in that folder: an earlier critique names the author.
 3. When it finishes, add the `author` line and move the file over the critique file.
 
-## 7. Committee
+## 7. Other rungs
 
-1. Read the `paseo-committee` skill.
-2. Two members from two different families in the row: the first two that are not author families, else the first one that is not plus an author family. With one family, both come from it and the run is labelled `single-family`.
-3. Same prompt for both—including Prompt alignment and the `SKILL.md` Task context block (using the commit fallback only when neither a conversation request nor an upstream `spec.md` or `plan.md` exists)—ending with exactly: This is analysis only. Do NOT edit, create, or delete any files. Do NOT write code.
-4. Pass their disagreements between them until they converge.
-5. Write the critique file yourself. Members never write it.
-
-## 8. Other rungs
-
-- `subagents`: a single critic is one subagent. A committee is two subagents working independently, reconciled by you.
+- `subagents`: the critic is one subagent.
 - `in-chat`: you critique it yourself.
 
-## 9. Critique file
+## 8. Critique file
 
 ```markdown
 # Critique: <artifact path>
 
 - kind: design
-- mode: committee
 - rung: paseo
-- families: claude, gemini
+- families: gemini
 - labels: none
 - author: claude-opus-5-6 (claude, COMPLEX), from this conversation
 
 ## Critical
 ## Important
 ## Suggestion
-## Divergence
 ```
 
 - Each finding cites the artifact section it concerns, then one line of claim and one of reasoning.
 - `author` is as in the code review report. You add the line, never the critic.
-- `mode` is `single` or `committee`.
-- `## Divergence` appears only for a committee. It says where the members disagreed and how it was settled.
