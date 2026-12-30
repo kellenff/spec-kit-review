@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `thorough-review` critiques constitutions with their own checklist, instead of treating them as design docs
+- `review-blend` scripts: `digest` prints a fingerprint of the working tree, so a gate can tell when the reviewed code changed
+
+### Changed
+
+- `thorough-review` artifact critiques start with what to cut, and a fix that adds text has to say why cutting, rewording or moving would not do
+- `thorough-review` repeat critiques are follow-ups: they carry open and declined findings forward, check the edits, and show growth since round 1
+- `thorough-review` gates can only be opened by an independent reviewer. Artifact critics end with `Gate: ready`, `revise` or `incomplete`; code reviews that would pass add a gatekeeper agent; editing the content closes the gate; `in-chat` reviews are always `incomplete` unless blocked
+- `thorough-review`: a disputed Critical gives `Gate: incomplete` until the user decides, instead of `Gate: clear (N disputed Critical)`
+- `thorough-review` keeps failed reviewer files, and their readable findings still count
+
 ## [1.4.0] - 2026-12-30
 
 ### Added

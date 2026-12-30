@@ -106,7 +106,7 @@ Each agent auto-detects changed files independently when invoked directly.
 
 It uses the `thorough-review` skill files shipped with this extension, so the Claude plugin is not needed.
 
-This replaces the separate `critic` extension. If a project still has it, run `specify extension remove critic`; existing files in `specs/<feature>/reviews/` stay valid. For a `-reasoning` critique, use `/speckit.review.thorough REASONING`. Critiques no longer use `[NEEDS CLARIFICATION]` markers or block a gate: you decide what to fix. If you copied the example OpenCode setup, also delete `review-spec-critic*.md` and `review-plan-critic*.md` from `~/.config/opencode/agents/` and the matching aliases from your OpenCode and LiteLLM configs.
+This replaces the separate `critic` extension. If a project still has it, run `specify extension remove critic`; existing files in `specs/<feature>/reviews/` stay valid. For a `-reasoning` critique, use `/speckit.review.thorough REASONING`. Critiques no longer use `[NEEDS CLARIFICATION]` markers: you decide what to fix, or decline. If you copied the example OpenCode setup, also delete `review-spec-critic*.md` and `review-plan-critic*.md` from `~/.config/opencode/agents/` and the matching aliases from your OpenCode and LiteLLM configs.
 
 ## Test Rules During Implementation
 
@@ -152,7 +152,7 @@ The same review as one skill, `thorough-review`, for any agent that loads skills
 - Try it locally: `claude --plugin-dir /path/to/spec-kit-review`
 - Install: `/plugin marketplace add kellenff/spec-kit-review`, then `/plugin install thorough-review@spec-kit-review`. A `Default commands/ folder is ignored` notice from Claude Code is expected.
 - Review your changes: `/thorough-review:thorough-review`, optionally with a tier word (`SIMPLE`, `MEDIUM`, `COMPLEX`, `REASONING`), `author=<model>` or a file list.
-- Critique a spec, plan, task list or design doc: the same command with the document's path.
+- Critique a spec, plan, task list, constitution or design doc: the same command with the document's path. Run it again after editing for a follow-up; ask for a "full critique" to start over.
 - Build the tier table from your Paseo profiles: `/thorough-review:setup`.
 
 ```yaml
@@ -171,7 +171,18 @@ Code aspects are reviewed by the family that wrote the code; when that is unknow
 
 Reports carry labels: `below-author` (the author model is stronger than the reviewers the tier allowed), `author-unranked` (the author model is not in your tier table, so it was treated as `COMPLEX`), `single-family` (one model family did all the work), `in-chat` (no Paseo or subagents, so verdicts are self-checks), `same-family pair` (two verifiers of one finding came from the same family).
 
-A code review ends with a gate line: `clear` (with a count of disputed Criticals, which do not block but need your decision), `blocked by N confirmed Critical`, or `incomplete` when a gating reviewer (`code`, `errors`, `tests`, second code pass, or `alignment`) or a Critical's verifier failed, was retried once on another family where possible, and failed again. Rerun an `incomplete` review; it is not a pass.
+Critiques are written to keep documents short. Each starts with what to cut, and a fix that adds text has to justify itself. A follow-up covers only earlier findings that are still open, problems your edits caused, new Criticals and further cuts, and shows how much the document has grown since round 1. To close a finding, fix it or say you decline it. A follow-up does not look for Important problems that earlier rounds missed.
+
+Every review ends with a gate line. The agent running the review can close a gate, but only an independent reviewer can open one, and editing the reviewed content closes it again.
+
+| Gate | Meaning |
+|------|---------|
+| `ready` / `clear` | Artifact / code: a reviewer found nothing that should stop you |
+| `revise (N open)` | Artifact: N Critical or Important findings are neither fixed nor declined |
+| `blocked by N confirmed Critical` | Code: fix these first |
+| `incomplete (reason)` | Not a pass: a required reviewer or verifier failed twice, a disputed Critical needs your decision, the content changed during the review, or no independent reviewer was available (`in-chat`) |
+
+For code, a gatekeeper agent checks that every required reviewer ran and that no finding was dropped or downgraded before it writes `clear`. These are instructions, not a lock: an agent with write access could still forge a gate, and Spec Kit steps do not check it.
 
 Other harnesses: load `skills/thorough-review/` as a skill with the repository folder intact.
 

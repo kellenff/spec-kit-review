@@ -71,7 +71,8 @@ load "test_helper"
     for word in '# Findings:' 'No findings.' '# Verdict' 'review-escalate' 'same-family pair' \
                 'below-author' '- author:' 'Confirmed' 'Disputed' 'Refuted' 'Unverified' 'Advisory' \
                 'alignment' 'Task context' '--no-renames --diff-filter=MD' 'trusted Task context' \
-                'Gate: clear' 'Gate: blocked by' 'Gate: incomplete'; do
+                'Gate: clear' 'Gate: blocked by' 'Gate: incomplete' \
+                'gatekeeper' 'gate.md' 'scope.md' 'decisions.md' '.failed.md' 'digest'; do
         grep -qF -- "$word" "$f"
     done
 }
@@ -111,4 +112,13 @@ load "test_helper"
     grep -A1 'name: "speckit.review.thorough"' "$m" | grep -q 'file: "commands/thorough.md"'
     grep -qF '.specify/extensions/review/skills/thorough-review/SKILL.md' "$PROJECT_ROOT/commands/thorough.md"
     [ -f "$PROJECT_ROOT/skills/thorough-review/SKILL.md" ]
+}
+
+@test "artifact critiques cut first, remember findings and end in a reviewer's gate" {
+    s="$PROJECT_ROOT/skills/thorough-review"
+    for word in 'constitution.md' '## Cut' '## Settled' '- review: ' '- size: ' '- reviewed: ' \
+                '-reviewed.md' 'git hash-object' 'Gate: ready' 'Gate: revise' 'Gate: incomplete'; do
+        grep -qF -- "$word" "$s/artifact.md"
+    done
+    grep -q '^## 10. Gates$' "$s/SKILL.md"
 }

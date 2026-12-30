@@ -22,7 +22,7 @@ Verify the consolidated review report in this conversation, or the report file n
    `LOG` is `<feature-dir>/reviews/verdicts.jsonl`. `<feature-dir>` is the feature named in the arguments, else `feature_directory` in `.specify/feature.json`, else `specs/<current branch>` if it exists. With none of these, use `.specify/reviews/verdicts.jsonl`.
 
 4. Report in these sections:
-   - **Confirmed** — every verifier said `confirmed`. Only a confirmed Critical blocks the gate.
+   - **Confirmed** — every verifier said `confirmed`. Only a confirmed Critical blocks. This report never says the work is clear to move on; that is for the user or an independent reviewer to decide.
    - **Disputed** — verifiers disagree, any verdict is `unsure`, or a Critical was refuted. Show both arguments; the user settles these.
    - **Refuted** — Important findings all verifiers refuted.
    - **Unverified** — findings the script assigned no verifier, or whose verifier failed.
