@@ -1,6 +1,6 @@
 {
   "name": "thorough-review",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Tiered adversarial review of code changes and written artifacts, with reviewers and verifiers drawn from different model families.",
   "author": { "name": "kellenff" },
   "repository": "https://github.com/kellenff/spec-kit-review",
