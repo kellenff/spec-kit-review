@@ -1,8 +1,9 @@
-# Deterministic parts of the tiered review: diff filter, tier, verifier arms, verdict log.
+# Deterministic parts of the tiered review: diff filter, tier, verifier arms, verdict log, digest.
 #
 #   review-blend.ps1 scope [-Tier TIER] [-Files a,b]
 #   review-blend.ps1 arms  -Id ID -Severity SEVERITY -Tier TIER
 #   review-blend.ps1 log   -Path PATH -Id ID -Severity SEVERITY -Tier TIER -Arm AGENT -Verdict VERDICT -Reason TEXT [-Agent NAME]
+#   review-blend.ps1 digest
 #
 # EXIT CODES: 0 success, 1 error, 2 nothing to review (scope)
 param(
@@ -149,10 +150,31 @@ function Invoke-Log {
     [System.IO.File]::AppendAllText($full, "$line`n")
 }
 
+# Prints the git tree id of the working tree, so a gate can tell whether the reviewed content changed.
+# It works on a copy of the index. Review output is left out: writing it must not change the digest.
+function Invoke-Digest {
+    $root = git rev-parse --show-toplevel 2>$null
+    if ($LASTEXITCODE -ne 0) { Stop-Script 'Not a git repository' }
+    Set-Location $root
+    $index = Join-Path (git rev-parse --absolute-git-dir) 'index'
+    $copy = Join-Path ([System.IO.Path]::GetTempPath()) ([guid]::NewGuid())
+    if (Test-Path -LiteralPath $index) { Copy-Item -LiteralPath $index -Destination $copy }
+    $env:GIT_INDEX_FILE = $copy
+    git -c advice.addEmbeddedRepo=false add -A 2>$null
+    $ok = $LASTEXITCODE -eq 0
+    if ($ok) { git rm -r -q --cached --ignore-unmatch -- specs .specify/reviews; $ok = $LASTEXITCODE -eq 0 }
+    if ($ok) { $tree = git write-tree; $ok = $LASTEXITCODE -eq 0 }
+    Remove-Item -LiteralPath $copy -ErrorAction SilentlyContinue
+    Remove-Item Env:GIT_INDEX_FILE
+    if (-not $ok) { Stop-Script 'Could not read the working tree' }
+    $tree
+}
+
 switch ($Command) {
     'scope' { Invoke-Scope }
     'arms' { Invoke-Arms }
     'log' { Invoke-Log }
-    default { Stop-Script 'Usage: review-blend.ps1 scope|arms|log [options]' }
+    'digest' { Invoke-Digest }
+    default { Stop-Script 'Usage: review-blend.ps1 scope|arms|log|digest [options]' }
 }
 exit 0
