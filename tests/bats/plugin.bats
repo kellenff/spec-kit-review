@@ -76,9 +76,10 @@ load "test_helper"
     done
 }
 
-@test "artifact reference ends committee prompts with the no-edits suffix" {
+@test "artifact reference uses one critic and never a committee" {
     f="$PROJECT_ROOT/skills/thorough-review/artifact.md"
-    grep -qF 'This is analysis only. Do NOT edit, create, or delete any files. Do NOT write code.' "$f"
+    run grep -qi 'committee' "$f"
+    assert_failure
     grep -qF -- '-critique.md' "$f"
     grep -qF 'Prompt alignment' "$f"
     grep -qF 'Task context' "$f"

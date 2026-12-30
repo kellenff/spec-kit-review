@@ -26,7 +26,7 @@ Sources 2 and 3 can both apply, for example committed work plus edits from this 
 - **Second opinion:** the second code pass, verifiers and critics prefer families that did not write the content. `code-review.md` and `artifact.md` say how.
 - **Claude alignment check:** when `claude` is in the author families, code reviews add the gating `alignment` reviewer, preferring a non-author family, else non-`claude` (`code-review.md`).
 - **`in-chat`:** no floor. A verdict's family `self` counts as your own family.
-- **Author unknown:** no floor and no author family. A single critic then avoids your own family, as `artifact.md` says. Say `author: unknown` in the report.
+- **Author unknown:** no floor and no author family. The critic then avoids your own family, as `artifact.md` says. Say `author: unknown` in the report.
 
 ## 4. Hide it
 
