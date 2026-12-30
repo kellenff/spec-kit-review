@@ -93,6 +93,15 @@ load "test_helper"
     [ -f "$PROJECT_ROOT/commands/test-rules.md" ]
 }
 
+@test "speckit.tasks always loads the task rules, and the test rules cover the refactor task" {
+    m="$PROJECT_ROOT/extension.yml"
+    grep -A2 '^  before_tasks:$' "$m" | grep -q 'command: "speckit.review.task-rules"'
+    grep -A2 '^  before_tasks:$' "$m" | grep -q 'optional: false'
+    grep -A1 'name: "speckit.review.task-rules"' "$m" | grep -q 'file: "commands/task-rules.md"'
+    [ -f "$PROJECT_ROOT/commands/task-rules.md" ]
+    grep -q '^## Refactor each story$' "$PROJECT_ROOT/commands/test-rules.md"
+}
+
 @test "specify, clarify, plan, tasks and implement each offer the thorough review as an optional hook" {
     m="$PROJECT_ROOT/extension.yml"
     for step in specify clarify plan tasks implement; do

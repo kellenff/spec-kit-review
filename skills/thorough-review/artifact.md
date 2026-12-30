@@ -28,7 +28,7 @@ Tag each finding Critical, Important or Suggestion and cite the section it conce
 
 - Spec: ambiguity, contradictions, missing edge cases, untestable requirements.
 - Plan: conflicts with project guidelines, hidden coupling, failure modes, slices that cannot run in parallel.
-- Task list: requirements or plan decisions no task covers, tasks nothing in the spec or plan asks for, wrong order or missing dependencies, `[P]` tasks that touch the same file, vague or uncheckable tasks, missing tests.
+- Task list: requirements or plan decisions no task covers, tasks nothing in the spec or plan asks for (the refactor task that ends each user story is expected), wrong order or missing dependencies, `[P]` tasks that touch the same file, vague or uncheckable tasks, missing tests.
 - Design: unstated assumptions, gaps between the goals and the design, decisions without a reason, missing failure handling, anything a builder would have to guess.
 - Prompt alignment (all kinds, regardless of author): unrequested scope expansion, unilateral requirements, goals or policies beyond the user's request or upstream docs, and quiet omissions or overrides of explicit user constraints (including clarification answers).
 

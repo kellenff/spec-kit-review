@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Command: `/speckit.review.task-rules`, run by `/speckit.tasks` through a mandatory `before_tasks` hook — every user story ends with a refactor task
+
+### Changed
+
+- `/speckit.review.test-rules` says how to do a story's refactor task: clean up the code, then shrink the tests, and prove coverage held
+- `/speckit.review.alignment` and task list critiques accept a story's refactor task; lost coverage is still a finding
+
 ## [1.3.0] - 2026-12-29
 
 ### Changed
