@@ -23,7 +23,7 @@ Post-implementation code review with specialized agents for code quality, commen
 
 ```bash
 # From this repository (the community catalog installs the upstream extension, not this fork)
-specify extension add review --from https://github.com/kellenff/spec-kit-review/archive/refs/tags/v1.4.0.zip
+specify extension add review --from https://github.com/kellenff/spec-kit-review/archive/refs/tags/v1.5.0.zip
 
 # Local development
 specify extension add --dev /path/to/spec-kit-review
@@ -34,7 +34,7 @@ Verify installation:
 ```bash
 specify extension list
 # Should show:
-#  ✓ Review Extension (v1.4.0)
+#  ✓ Review Extension (v1.5.0)
 #     Post-implementation comprehensive code review with specialized agents for code quality, comments, tests, error handling, type design, and simplification.
 #     Commands: 14 | Hooks: 7 | Status: Enabled
 ```
@@ -292,4 +292,4 @@ MIT License — see [LICENSE](LICENSE) file
 
 See [CHANGELOG.md](CHANGELOG.md) for version history.
 
-Extension Version: 1.4.0 · Spec Kit: >=0.1.0
+Extension Version: 1.5.0 · Spec Kit: >=0.1.0
