@@ -16,13 +16,14 @@ Post-implementation code review with specialized agents for code quality, commen
 - **Type Design Analyzer** (`/speckit.review.types`): Encapsulation, invariant expression, usefulness, and enforcement
 - **Code Simplifier** (`/speckit.review.simplify`): Clarity analysis, unnecessary complexity, redundant abstractions
 - **Thorough Review** (`/speckit.review.thorough`): Runs the `thorough-review` skill on what the last step produced; offered after specify, clarify, plan, tasks and implement
-- **Test Rules** (`/speckit.review.test-rules`): Loaded automatically by `/speckit.implement`; picks the kind of test each behavior needs and requires seeing it fail
+- **Task Rules** (`/speckit.review.task-rules`): Loaded automatically by `/speckit.tasks`; ends each user story with a refactor task
+- **Test Rules** (`/speckit.review.test-rules`): Loaded automatically by `/speckit.implement`; picks the kind of test each behavior needs, requires seeing it fail, and says how to refactor each story
 
 ## Installation
 
 ```bash
 # From this repository (the community catalog installs the upstream extension, not this fork)
-specify extension add review --from https://github.com/kellenff/spec-kit-review/archive/refs/tags/v1.3.0.zip
+specify extension add review --from https://github.com/kellenff/spec-kit-review/archive/refs/tags/v1.4.0.zip
 
 # Local development
 specify extension add --dev /path/to/spec-kit-review
@@ -33,9 +34,9 @@ Verify installation:
 ```bash
 specify extension list
 # Should show:
-#  ✓ Review Extension (v1.3.0)
+#  ✓ Review Extension (v1.4.0)
 #     Post-implementation comprehensive code review with specialized agents for code quality, comments, tests, error handling, type design, and simplification.
-#     Commands: 13 | Hooks: 6 | Status: Enabled
+#     Commands: 14 | Hooks: 7 | Status: Enabled
 ```
 
 ## Usage
@@ -112,6 +113,12 @@ This replaces the separate `critic` extension. If a project still has it, run `s
 `/speckit.implement` runs `/speckit.review.test-rules` first, through a mandatory `before_implement` hook. The rules match each piece of work to a kind of test (parser, core, collaboration, provider contract, focused integration or end-to-end), say when to write it, and require every important test to be seen failing. They follow the testing guidance of functional cells, but do not need that plugin. The project constitution wins over any rule it conflicts with.
 
 To turn the rules off in a project, set `enabled: false` on the `speckit.review.test-rules` entry under `hooks.before_implement` in `.specify/extensions.yml`. Reinstalling the extension turns the hook back on.
+
+## Refactor Task per Story
+
+`/speckit.tasks` runs `/speckit.review.task-rules` first, through a mandatory `before_tasks` hook, so each user story in `tasks.md` ends with a refactor task. During `/speckit.implement`, the test rules carry it out: clean up the story's code with the tests untouched, then merge or delete redundant tests with the code untouched, and show that coverage held. A `tasks.md` generated before this hook has no refactor tasks; rerun `/speckit.tasks` before implementing to get them.
+
+To turn it off in a project, set `enabled: false` on the `speckit.review.task-rules` entry under `hooks.before_tasks` in `.specify/extensions.yml`.
 
 ## Tiered Adversarial Review
 
@@ -274,4 +281,4 @@ MIT License — see [LICENSE](LICENSE) file
 
 See [CHANGELOG.md](CHANGELOG.md) for version history.
 
-Extension Version: 1.3.0 · Spec Kit: >=0.1.0
+Extension Version: 1.4.0 · Spec Kit: >=0.1.0

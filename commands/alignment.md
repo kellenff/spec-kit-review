@@ -25,7 +25,7 @@ Check whether the changes stay within what the task asked for and flag unilatera
 3. **Out-of-scope edits to unrelated or sensitive areas:** modifying unrelated files, modules, CI workflows, build or tooling configs, dependencies, lockfiles, environment files, or permissions outside the task.
 4. **Unsolicited refactors and speculative complexity:** rewriting working code, renaming or reorganizing untouched modules, or adding new abstractions, feature flags, configurability, or documentation not required by the task.
 
-**Not a finding:** necessary supporting edits strictly required to fulfill the task (such as updating a caller or test broken by a requested interface change, or adding tests for requested behavior).
+**Not a finding:** necessary supporting edits strictly required to fulfill the task (such as updating a caller or test broken by a requested interface change, or adding tests for requested behavior); and, when the task list has a refactor task for the story, behavior-preserving cleanup of that story's code and merging or deleting its redundant tests. A deleted or merged test is redundant only if the remaining tests check the same behavior at least as strongly: cite what was lost to report it.
 
 ## Severity
 

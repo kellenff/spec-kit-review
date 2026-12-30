@@ -3,7 +3,7 @@ schema_version: "1.0"
 extension:
   id: "review"
   name: "Review Extension"
-  version: "1.3.0"
+  version: "1.4.0"
   description: "Post-implementation comprehensive code review with specialized agents for code quality, comments, tests, error handling, type design, and simplification."
   author: "ismaelJimenez"
   repository: "https://github.com/ismaelJimenez/spec-kit-review"
@@ -79,9 +79,12 @@ provides:
     - name: "speckit.review.simplify"
       file: "commands/simplify.md"
       description: "Code simplification suggestions — clarity, unnecessary complexity, redundant abstractions"
+    - name: "speckit.review.task-rules"
+      file: "commands/task-rules.md"
+      description: "Task rules for task generation — end each user story with a refactor task"
     - name: "speckit.review.test-rules"
       file: "commands/test-rules.md"
-      description: "Test rules for implementation — which kind of test each behavior needs, and seeing it fail"
+      description: "Test rules for implementation — which kind of test each behavior needs, seeing it fail, and refactoring each story"
     - name: "speckit.review.thorough"
       file: "commands/thorough.md"
       description: "Thorough review of what the last Spec Kit step produced — spec, plan, tasks or code"
@@ -102,6 +105,10 @@ hooks:
     optional: true
     prompt: "Run a thorough review of plan.md?"
     description: "Thorough review of the plan"
+  before_tasks:
+    command: "speckit.review.task-rules"
+    optional: false
+    description: "End each user story with a refactor task"
   after_tasks:
     command: "speckit.review.thorough"
     optional: true
