@@ -144,3 +144,31 @@ blend() { "$SCRIPTS_DIR/review-blend.sh" "$@"; }
         --arm review-verify-a --verdict refuted --reason x --agent 'a"b'
     [ "$status" -eq 1 ]
 }
+
+@test "digest changes when a file is edited, added or deleted" {
+    echo a > a.js; echo b > b.js; git add .; git commit --quiet -m files
+    one="$(blend digest)"
+    echo more >> a.js; two="$(blend digest)"
+    echo new > c.js; three="$(blend digest)"
+    rm b.js; four="$(blend digest)"
+    [ -n "$one" ]
+    [ "$(printf '%s\n' "$one" "$two" "$three" "$four" | sort -u | wc -l)" -eq 4 ]
+}
+
+@test "digest ignores commits, staging and review output, and leaves the index alone" {
+    echo a > a.js
+    before="$(blend digest)"
+    run git diff --cached --name-only
+    assert_output ""
+    mkdir -p specs/001/reviews; echo x > specs/001/reviews/report.md
+    [ "$(blend digest)" = "$before" ]
+    git add a.js; git commit --quiet -m a
+    [ "$(blend digest)" = "$before" ]
+}
+
+@test "digest fails outside a repository" {
+    cd "$(mktemp -d)"
+    run blend digest
+    assert_failure
+    assert_output --partial 'Not a git repository'
+}

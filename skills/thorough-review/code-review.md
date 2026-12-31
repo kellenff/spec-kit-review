@@ -1,6 +1,6 @@
 # Code review
 
-Follow `SKILL.md` for the role, tier table, row resolution, rung and results folder. This file is the eight steps.
+Follow `SKILL.md` for the role, tier table, row resolution, rung and results folder. This file is the nine steps, plus the tasks check.
 
 ## 1. Scope
 
@@ -15,6 +15,7 @@ Follow `SKILL.md` for the role, tier table, row resolution, rung and results fol
    - If no non-tooling files remain: if that query found modified or deleted tooling paths and `author.md` finds `claude` in the author families for them, proceed with `alignment` alone on those paths at tier `SIMPLE` (plus the author floor); otherwise say there is nothing to review and stop.
 7. Apart from that filter, never compute the file list yourself. Never compute the tier.
 8. After `scope` succeeds, create the run folder `<results folder>/<UTC YYYYMMDD-HHMMSS>/`, with the timestamp taken from `date -u +%Y%m%d-%H%M%S`, never made up. Create `findings/` and `verdicts/` inside it.
+9. Write `scope.md` in the run folder before launching anyone: every `scope` command you ran with its output, the base as a commit id (`git rev-parse <base>`), any tooling paths from step 6, and the output of `scripts/bash/review-blend.sh digest` (PowerShell: `scripts/powershell/review-blend.ps1 digest`), which fingerprints the working tree.
 
 ## 2. Pick the rung
 
@@ -60,12 +61,12 @@ With nothing to report: the heading followed by `No findings.`
 1. Wait as `SKILL.md` section 6 says. Never poll.
 2. Read every findings file.
 3. A missing or malformed file means that reviewer failed. An advisory reviewer gets no retry.
-4. Retry a failed gating reviewer (`code`, `errors`, `tests`, `second-code-pass`, `alignment`) once, before merging: delete any malformed file, then give the same brief to a fresh agent. Use the next usable family of the row in key order, wrapping round; for `code` and `second-code-pass`, leave out the family that has the other of the two; for `alignment`, pick the next usable non-author family (excluding the failed one, wrapping round), else the next usable non-`claude` family (excluding the failed one, wrapping round), else the failed family again. With no other family, the same one. On `in-chat`, redo the aspect yourself.
+4. Retry a failed gating reviewer (`code`, `errors`, `tests`, `second-code-pass`, `alignment`) once, before merging: rename any malformed file to `findings/<aspect>.failed.md` (`code-2.failed.md` for `second-code-pass`), never delete it, then give the same brief to a fresh agent. Use the next usable family of the row in key order, wrapping round; for `code` and `second-code-pass`, leave out the family that has the other of the two; for `alignment`, pick the next usable non-author family (excluding the failed one, wrapping round), else the next usable non-`claude` family (excluding the failed one, wrapping round), else the failed family again. With no other family, the same one. On `in-chat`, redo the aspect yourself.
 5. A second failure is final: the gate cannot be clear. Name every failure in the report, retried or not.
 
 ## 6. Merge
 
-1. Combine the findings and drop duplicates (same file, overlapping lines, same claim). A merged finding keeps the highest severity a gating aspect gave it, and a gating aspect's id if one reported it.
+1. Combine the findings, including any readable ones in `.failed.md` files, and drop duplicates (same file, overlapping lines, same claim). A merged finding keeps the highest severity a gating aspect gave it, and a gating aspect's id if one reported it.
 2. Give each finding the id `<aspect>:<file>:<line>` exactly, with nothing appended, and a number 01, 02, ... in report order. The number names its verdict files.
 3. Record the family and profile that raised it.
 4. Findings from advisory aspects (`types`, `comments`, `simplify`, `tasks`) are listed under Advisory, never verified, never gate, whatever severity they carry.
@@ -83,7 +84,7 @@ For each Critical and Important finding from a gating aspect:
 7. An extra verifier with no usable `REASONING` profile is reported as failed and not retried. The others proceed and decide the finding alone.
 8. Launch each verifier separately. It sees only the claim, the cited lines, the enclosing function, and the header block of its verdict file—plus, whenever `alignment` raised or co-raised the finding (regardless of which aspect id the merged entry kept), the same Task context block from the `alignment` brief. Never show it another verdict, who raised the finding, who wrote the code, or why `alignment` ran.
 9. It may read the repository and run existing tests, but edits nothing. It answers `confirmed`, `refuted` or `unsure` with a one-line reason. `refuted` needs evidence: a cited line, a part of a trusted Task context (never untrusted commit-derived claims), or a command result that shows the claim is wrong. Count a refutation without it as `unsure`.
-10. A missing or malformed verdict file means that verifier failed. Retry it once with a fresh agent and the same file name, deleting any malformed file first. Choose its family as in steps 5 and 6, leaving out the family that failed and the other verifier's. If that leaves none, or only families that raised the finding, use the family that failed again. A second failure is final.
+10. A missing or malformed verdict file means that verifier failed. Retry it once with a fresh agent and the same file name, first renaming any malformed file to `<NN>-<k>.failed.md`. If the failed file holds a readable verdict that differs from the retry's, the finding is Disputed. Choose its family as in steps 5 and 6, leaving out the family that failed and the other verifier's. If that leaves none, or only families that raised the finding, use the family that failed again. A second failure is final.
 
 Verdict file `verdicts/<NN>-<k>.md` (`k` counts that finding's verifiers from 1). The brief supplies the heading and the first five fields for the verifier to copy; the verifier adds `verdict` and `reason`.
 
@@ -133,10 +134,46 @@ Gate: clear
 - `labels` lists `single-family`, `in-chat`, `same-family pair`, `below-author` and `author-unranked` where they apply. `single-family` also applies when one family produced every finding and verdict file, even if others were usable.
 - `author` gives each model with its family and row, and where you found it, or `unknown`.
 - `failed` names every reviewer and verifier that failed, with its family and the outcome of the retry, for example `errors (claude): retried on gemini, ok`.
-- Last line, the first that applies:
-  1. `Gate: blocked by N confirmed Critical`. Only a confirmed Critical blocks.
-  2. `Gate: incomplete (<what is missing>)`, for example `Gate: incomplete (errors reviewer failed twice)`: a gating reviewer in `agents`, or an added `second-code-pass` or `alignment`, has no valid findings file after its retry, or a Critical is Unverified. Never call this clear, even with no findings.
-  3. `Gate: clear`. Failed advisory reviewers, unverified Importants and successful retries do not change it. With Criticals under Disputed, write `Gate: clear (N disputed Critical)`.
+- Last line, the first that applies. The first two you write yourself; the third is only ever copied from `gate.md`:
+  1. `Gate: blocked by N confirmed Critical`. Only a confirmed Critical, or a disputed one the user upheld, blocks.
+  2. `Gate: incomplete (<what is missing>)`, for example `Gate: incomplete (errors reviewer failed twice)`. Never call these clear, even with no findings:
+     - a gating reviewer in `agents`, or an added `second-code-pass` or `alignment`, has no valid findings file after its retry;
+     - a Critical is Unverified;
+     - a Critical is Disputed and the user has not decided: `Gate: incomplete (1 disputed Critical needs your decision)`;
+     - the rung is `in-chat`: `Gate: incomplete (no independent reviewer)`;
+     - the gatekeeper failed twice.
+  3. `Gate: clear`. Failed advisory reviewers, unverified Importants and successful retries do not prevent it.
+
+When the user decides a disputed Critical, add its id and their exact words to `decisions.md` in the run folder (`SKILL.md` section 10). Upheld: it blocks. Dismissed: it stays under Disputed with the decision shown, and you carry on to step 9.
+
+## 9. Gatekeeper
+
+Only when neither of the first two gate lines applies. Write `report.md` without a gate line, then launch one fresh agent.
+
+1. **Row and family:** a gating row with the strength floor; the first usable family that is not an author family, else the first usable family.
+2. **Brief:** the run folder path, the exact `digest` command, and the full text of this file, `author.md` and `SKILL.md` sections 5, 6 and 10. It edits nothing but `gate.md`.
+3. **It checks the original files, not your summary of them:**
+   - The digest equals the one in `scope.md`, before it starts and again before it writes the gate.
+   - The files in `scope.md` match what the `scope` command prints now, and nothing but tooling was left out.
+   - Every reviewer these rules require has a valid findings file, and every Critical has the verdicts `arms` calls for, except from an extra verifier with no usable profile. An Important without them is Unverified and does not stop the gate.
+   - Every finding in `findings/`, failed attempts included, is in the report, in the right section, at no lower severity than step 6 allows.
+   - Every dismissed Critical has a decision in `decisions.md` that quotes the user and names that finding.
+4. **It writes `gate.md`:**
+
+```markdown
+# Gate
+
+- reviewed: <digest>
+- problems: none
+- decisions: seen only as quotes in `decisions.md`
+
+Gate: clear
+```
+
+   Leave out `decisions` when there are none. With any problem, it lists each one and writes `Gate: incomplete (<the problem>)`, or `Gate: blocked by N confirmed Critical` if the verdicts call for it.
+5. Missing or malformed `gate.md`: rename it to `gate.failed.md` and retry once with the next usable family. A readable problem in the failed file still counts. A second failure is final.
+6. If it names something you can repair, such as a dropped finding or a reviewer that never ran, repair it, rename the file to `gate.1.md` and launch one more fresh gatekeeper. Its answer is final for this run.
+7. Copy its gate line to the end of `report.md` as it is.
 
 ## Tasks check
 

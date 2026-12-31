@@ -280,7 +280,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        # Intel: arm64 macOS jobs were often cancelled after 15 minutes without getting a runner.
+        os: [ubuntu-latest, macos-26-intel]
     steps:
       - uses: actions/checkout@v4
         with:

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Deterministic parts of the tiered review: diff filter, tier, verifier arms, verdict log.
+# Deterministic parts of the tiered review: diff filter, tier, verifier arms, verdict log, digest.
 #
 #   review-blend.sh scope [--tier TIER] [-- FILE...]
 #   review-blend.sh arms  --id ID --severity SEVERITY --tier TIER
 #   review-blend.sh log   --file PATH --id ID --severity SEVERITY --tier TIER --arm AGENT --verdict VERDICT --reason TEXT [--agent NAME]
+#   review-blend.sh digest
 #
 # EXIT CODES: 0 success, 1 error, 2 nothing to review (scope)
 
@@ -183,11 +184,29 @@ cmd_log() {
         "$opt_arm" "$opt_verdict" "$(json_escape "$opt_reason")" "$agent_field" >> "$opt_file"
 }
 
+# Prints the git tree id of the working tree, so a gate can tell whether the reviewed content changed.
+# It works on a copy of the index. Review output is left out: writing it must not change the digest.
+cmd_digest() {
+    [[ $# -eq 0 ]] || die "digest takes no options"
+    local root index
+    root="$(git rev-parse --show-toplevel 2>/dev/null)" || die "Not a git repository"
+    cd "$root"
+    index="$(git rev-parse --absolute-git-dir)/index"
+    DIGEST_TMP="$(mktemp -d)"
+    trap 'rm -rf "$DIGEST_TMP"' EXIT
+    [[ ! -f "$index" ]] || cp "$index" "$DIGEST_TMP/index"
+    export GIT_INDEX_FILE="$DIGEST_TMP/index"
+    git -c advice.addEmbeddedRepo=false add -A 2>/dev/null || die "Could not read the working tree"
+    git rm -r -q --cached --ignore-unmatch -- specs .specify/reviews
+    git write-tree
+}
+
 sub="${1:-}"
 [[ $# -gt 0 ]] && shift
 case "$sub" in
     scope) cmd_scope "$@" ;;
     arms) cmd_arms "$@" ;;
     log) cmd_log "$@" ;;
-    *) die "Usage: review-blend.sh scope|arms|log [options]" ;;
+    digest) cmd_digest "$@" ;;
+    *) die "Usage: review-blend.sh scope|arms|log|digest [options]" ;;
 esac

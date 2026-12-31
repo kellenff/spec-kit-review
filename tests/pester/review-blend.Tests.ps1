@@ -28,6 +28,21 @@ Describe 'review-blend' {
         @($out.files) | Should -Be @('a.js')
     }
 
+    It 'digest changes with an edit and not with a commit' {
+        'a' | Set-Content a.js
+        $before = Invoke-Blend digest
+        $before | Should -Match '^[0-9a-f]{40,64}$'
+        git diff --cached --name-only | Should -BeNullOrEmpty
+        $null = New-Item -ItemType Directory -Path specs
+        'x' | Set-Content specs/report.md
+        Invoke-Blend digest | Should -Be $before
+        git add a.js
+        git commit --quiet -m a
+        Invoke-Blend digest | Should -Be $before
+        'b' | Add-Content a.js
+        Invoke-Blend digest | Should -Not -Be $before
+    }
+
     It 'assigns the same arm as the bash script' {
         Invoke-Blend arms -Id abc -Severity Important -Tier MEDIUM | Should -Be 'review-verify-d'
     }
